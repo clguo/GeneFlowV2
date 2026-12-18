@@ -1,5 +1,7 @@
 # GeneFlowV2
 
+**[Project page](https://clguo.github.io/GeneFlowV2/)**
+
 RNA-conditioned cell image generation with expression-routed attention and condition-only ranking. This standalone repository includes the architecture, **C1/C2/P1 dataset download and loading**, training, and held-out validation. The complete example below uses **C1**.
 
 ## Install
