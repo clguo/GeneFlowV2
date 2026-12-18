@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeneFlowV2: RNA-Controllable Histology Generation and Counterfactual Editing</title>
+  <meta name="description" content="GeneFlowV2 (ICLR 2027) is a rectified-flow model that generates cellular-level H&E histology from single-cell RNA, makes RNA an active control signal, and supports RNA-guided counterfactual editing.">
+  <meta name="keywords" content="GeneFlowV2, spatial transcriptomics, histology generation, rectified flow, counterfactual editing, single-cell RNA, H&E, ICLR 2027">
+
+  <!-- Social preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="GeneFlowV2: RNA-Controllable Histology Generation and Counterfactual Editing">
+  <meta property="og:description" content="Turning single-cell RNA into an active control signal for histology generation and counterfactual editing. ICLR 2027.">
+  <meta property="og:image" content="static/img/figures/teaser.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%237c4dff'/><stop offset='1' stop-color='%23e2558f'/></linearGradient></defs><rect width='64' height='64' rx='16' fill='url(%23g)'/><circle cx='24' cy='26' r='9' fill='%23fff' opacity='.9'/><circle cx='42' cy='38' r='11' fill='%23fff' opacity='.65'/></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<!-- ============================================================
+     Links: Paper -> OpenReview, Code -> github.com/clguo/GeneFlowV2.
+     Add data-soon="true" to a button to render it as "coming soon".
+     ============================================================ -->
+
+<nav class="topnav" id="topnav" aria-label="Sections">
+  <a class="brand" href="#top"><span class="brand-dot"></span><span>GeneFlow<span class="v2">V2</span></span></a>
+  <div class="navlinks">
+    <a href="#problem">Problem</a>
+    <a href="#method">Method</a>
+    <a href="#results">Results</a>
+    <a href="#control">Control</a>
+    <a href="#beyond">Beyond labels</a>
+    <a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<!-- ============================== HERO ============================== -->
+<header class="hero" id="top">
+  <div class="mosaic" id="mosaic" aria-hidden="true"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="venue"><span class="venue-pill">ICLR 2027</span></div>
+    <h1 class="title">GeneFlow<span class="v2">V2</span></h1>
+    <p class="subtitle">RNA-Controllable Histology Generation and Counterfactual Editing</p>
+
+    <p class="authors">
+      <span class="author"><a href="https://clguo.github.io/" target="_blank" rel="noopener">Changlu Guo</a><sup>1</sup></span>
+      <span class="author"><a href="https://scholar.google.com/citations?user=bkWG4OYAAAAJ" target="_blank" rel="noopener">Anders Nymark Christensen</a><sup>1</sup></span>
+      <span class="author"><a href="https://people.compute.dtu.dk/abda/" target="_blank" rel="noopener">Anders Dahl</a><sup>1</sup></span>
+      <span class="author"><a href="https://yulequan.github.io/" target="_blank" rel="noopener">Lequan Yu</a><sup>2</sup></span>
+      <span class="author"><a href="https://mortenhannemose.github.io/" target="_blank" rel="noopener">Morten Rieger Hannemose</a><sup>1</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>Technical University of Denmark (DTU)</span>
+      <span><sup>2</sup>The University of Hong Kong</span>
+    </p>
+
+    <div class="cta">
+      <a class="btn btn-solid" href="https://openreview.net/forum?id=UjbhM3TSyJ" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15a0 0 0 0 1 0 0H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="https://github.com/clguo/GeneFlowV2" target="_blank" rel="noopener">
+        <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
+        BibTeX
+      </a>
+    </div>
+
+    <p class="tldr"><b>TL;DR</b> RNA-to-histology generators can look realistic while largely ignoring their RNA input. GeneFlowV2 makes single-cell RNA an <em>active control signal</em>: for generation, targeted <em>in&nbsp;silico</em> perturbation, and source-anchored counterfactual editing of real H&amp;E.</p>
+
+    <a class="scroll-cue" href="#highlights" aria-label="Scroll to content"><span></span></a>
+  </div>
+</header>
+
+<main>
+
+<!-- ============================== HIGHLIGHTS ============================== -->
+<section class="highlights" id="highlights">
+  <div class="wrap stat-grid">
+    <div class="stat reveal">
+      <div class="stat-num" data-count="2.54" data-decimals="2" data-suffix="×">2.54×</div>
+      <div class="stat-label">image&rarr;RNA retrieval (MRR@32) vs. GeneFlow on Xenium C1</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num" data-count="50.6" data-decimals="1" data-prefix="−" data-suffix="%">−50.6%</div>
+      <div class="stat-label">UNI2-h FID on the 1M-cell, 8-organ HEST-1K benchmark</div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num" data-count="55.4" data-decimals="1" data-suffix="%">55.4%</div>
+      <div class="stat-label">matched-noise RNA Top-1 on C1 <span class="muted">(GeneFlow: 20.0%)</span></div>
+    </div>
+    <div class="stat reveal">
+      <div class="stat-num" data-count="4.5" data-decimals="1" data-suffix="×">4.5×</div>
+      <div class="stat-label">counterfactual-edit target matching on C1 <span class="muted">(7.75% &rarr; 35.25%)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== ABSTRACT ============================== -->
+<section class="section" id="abstract">
+  <div class="wrap narrow reveal">
+    <h2 class="kicker">Abstract</h2>
+    <p class="abstract">
+      Spatial transcriptomics (ST) aligns gene expression with histopathological morphology, enabling the investigation of how molecular states translate into observable visual phenotypes. However, RNA-conditioned generative models may produce visually realistic tissue images while underutilizing transcriptomic inputs, limiting their conditional fidelity and controllability. We introduce <b>GeneFlowV2</b>, a rectified-flow framework for generating cellular-level histopathological images from single-cell gene expression profiles. GeneFlowV2 integrates gene-aware RNA encoding with global and spatial conditioning, and further introduces a matched-versus-shuffled RNA ranking objective to enhance the model's sensitivity to transcriptomic variation. The model generates high-quality H&amp;E histopathology images and supports RNA-conditioned visual counterfactual generation by editing an observed single-cell RNA profile toward a target RNA profile. Under the same spatially guarded evaluation protocol, across three 100K-scale and one 1M-scale image&ndash;gene paired datasets, GeneFlowV2 consistently outperforms GeneFlow in all experiments, demonstrating improved image generation quality, and stronger responsiveness to RNA conditioning.
+    </p>
+  </div>
+</section>
+
+<!-- ============================== PROBLEM / SWAP DEMO ============================== -->
+<section class="section dark" id="problem">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="kicker">The problem</h2>
+      <h3 class="headline">Visual realism &ne; RNA fidelity</h3>
+      <p class="lede">Fix the initial noise and swap only the RNA profile. GeneFlow's output barely moves, yet changing the noise seed reshapes the tissue. The image is driven by the <em>seed</em>, not the transcriptome: a <b>noise-seed-dominated conditional bypass</b>. GeneFlowV2 responds to the RNA.</p>
+    </div>
+
+    <div class="demo reveal" id="swap-demo">
+      <div class="demo-controls">
+        <div class="seg" role="group" aria-label="RNA profile">
+          <span class="seg-label">RNA profile</span>
+          <button class="seg-btn is-on" data-rna="A" aria-pressed="true">A</button>
+          <button class="seg-btn" data-rna="B" aria-pressed="false">B</button>
+        </div>
+        <div class="seg" role="group" aria-label="Noise seed">
+          <span class="seg-label">Noise seed</span>
+          <button class="seg-btn is-on" data-seed="1" aria-pressed="true">1</button>
+          <button class="seg-btn" data-seed="2" aria-pressed="false">2</button>
+        </div>
+        <button class="play" id="swap-play" aria-pressed="true"><span class="play-ico"></span><span class="play-txt">Auto-swap RNA</span></button>
+      </div>
+
+      <div class="swap-grid">
+        <figure class="swap-card gf">
+          <figcaption><span class="chip chip-gf">GeneFlow</span></figcaption>
+          <div class="swap-row">
+            <div class="stack" data-method="gf" aria-label="GeneFlow output"></div>
+            <div class="diff-wrap">
+              <img class="diff" data-diff="gf" alt="GeneFlow difference map between RNA A and RNA B" src="static/img/tiles/swap/gf_s1_diff.jpg">
+              <span class="diff-cap">|A &minus; B| at this seed</span>
+            </div>
+          </div>
+          <p class="verdict" data-verdict="gf"></p>
+        </figure>
+        <figure class="swap-card v2">
+          <figcaption><span class="chip chip-v2">GeneFlowV2</span></figcaption>
+          <div class="swap-row">
+            <div class="stack" data-method="v2" aria-label="GeneFlowV2 output"></div>
+            <div class="diff-wrap">
+              <img class="diff" data-diff="v2" alt="GeneFlowV2 difference map between RNA A and RNA B" src="static/img/tiles/swap/v2_s1_diff.jpg">
+              <span class="diff-cap">|A &minus; B| at this seed</span>
+            </div>
+          </div>
+          <p class="verdict" data-verdict="v2"></p>
+        </figure>
+      </div>
+      <p class="fineprint">Same fixed initial Gaussian noise for both RNA profiles; difference maps share one color scale. <a href="static/img/figures/teaser.jpg" class="zoom-link">View original figure</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== METHOD ============================== -->
+<section class="section" id="method">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="kicker">Method</h2>
+      <h3 class="headline">Gene-resolved conditioning, RNA-sensitive training</h3>
+      <p class="lede">GeneFlowV2 keeps GeneFlow's conditional rectified-flow formulation, but redesigns how RNA is <em>represented</em>, <em>injected</em> and <em>supervised</em>. It generates a 256&times;256 H&amp;E image with an auxiliary DAPI channel from a single cell's expression profile.</p>
+    </div>
+
+    <figure class="figure reveal">
+      <img class="zoomable" src="static/img/figures/architecture.png" alt="GeneFlowV2 architecture: a gene-aware RNA encoder produces gene tokens and a global RNA embedding that condition a rectified-flow U-Net through block-wise global modulation and expression-routed gated spatial cross-attention." loading="lazy">
+      <figcaption><b>Overview.</b> A 282-gene profile (C1) is encoded into global and gene-token representations that condition a rectified-flow U-Net via block-wise global modulation and routed spatial cross-attention. <span class="muted">Click to enlarge.</span></figcaption>
+    </figure>
+
+    <div class="cards4">
+      <article class="card reveal">
+        <div class="card-ico">01</div>
+        <h4>Gene-token RNA encoder</h4>
+        <p>One token per gene: a learned gene-identity embedding plus an MLP of its expression value, contextualized by a gene-level Transformer. A learned query attention-pools the tokens into a global RNA code.</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-ico">02</div>
+        <h4>Dual-path conditioning</h4>
+        <p><b>Global:</b> block-wise modulation (shared projection + per-block adapters). <b>Spatial:</b> gated cross-attention at 32&times;32 and 16&times;16, where image features attend to a cell-summary token and the top-<i>K</i>=128 expressed gene tokens.</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-ico">03</div>
+        <h4>RNA-sensitive flow matching</h4>
+        <p>At the <em>same</em> noisy state and timestep, the matched RNA must predict the flow velocity better than a shuffled one. The ranking loss is applied at low <i>t</i> and updates only the RNA pathway, so the image backbone cannot satisfy it alone.</p>
+      </article>
+      <article class="card reveal">
+        <div class="card-ico">04</div>
+        <h4>Counterfactual editing</h4>
+        <p>Invert a real H&amp;E patch under its own RNA, then decode the shared inverted state under a target RNA profile. Reconstruction and edit differ <em>only</em> in the RNA condition.</p>
+      </article>
+    </div>
+
+    <div class="eqs reveal">
+      <div class="eq">
+        <div class="eq-title">Matched-vs-shuffled RNA ranking</div>
+        <div class="tex" data-tex="\mathcal{L}_{\text{rank}}=\frac{1}{B}\sum_{i=1}^{B}\tau\,\operatorname{softplus}\!\left(\frac{e_i^{+}-e_i^{-}+\gamma}{\tau}\right),\quad e_i^{\pm}=\ell_{\text{mse}}\big(v_\theta(\mathbf{x}_{t_i},t_i\mid \mathbf{r}_{i}\ \text{or}\ \mathbf{r}_{\pi(i)}),\,\mathbf{u}_{t_i}\big)">L_rank = mean τ·softplus((e⁺ − e⁻ + γ)/τ)</div>
+        <p class="eq-note">&pi; is a derangement of the batch, t<sub>i</sub> &sim; U(0, 0.25). Total loss: &#8466;<sub>FM</sub> + 0.5&nbsp;&#8466;<sub>rank</sub>.</p>
+      </div>
+      <div class="eq">
+        <div class="eq-title">Source-anchored counterfactual</div>
+        <div class="tex" data-tex="\tilde{\mathbf{x}}_0^{s}=\operatorname{Solve}_{1\to 0}(\mathbf{x}^{s};\mathbf{r}^{s}),\qquad \mathbf{x}^{\text{cf}}=\Pi_{[0,1]}\big[\operatorname{Solve}_{0\to 1}(\tilde{\mathbf{x}}_0^{s};\mathbf{r}^{t})\big]">x̃₀ = Solve₁→₀(xˢ; rˢ),  x_cf = Solve₀→₁(x̃₀; rᵗ)</div>
+        <p class="eq-note">Both directions integrate the classifier-free-guided ODE with 50 Euler steps. The target's real H&amp;E is never shown to the model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== RESULTS ============================== -->
+<section class="section tint" id="results">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="kicker">Results</h2>
+      <h3 class="headline">Better images, and images that carry the RNA</h3>
+      <p class="lede">Five benchmarks, one spatially guarded protocol: validation cells come from a contiguous tissue region and overlapping crops are moved to a guard set. All methods are retrained on the same partitions.</p>
+    </div>
+
+    <div class="datasets reveal">
+      <div class="ds"><b>Xenium C1</b><span>skin melanoma</span><em>100,597 pairs &middot; 282 genes</em></div>
+      <div class="ds"><b>Xenium C2</b><span>skin melanoma</span><em>63,089 pairs &middot; 382 genes</em></div>
+      <div class="ds"><b>Xenium P1</b><span>skin melanoma</span><em>91,099 pairs &middot; 5,006 genes</em></div>
+      <div class="ds big"><b>HEST-1K</b><span>14 FFPE slides &middot; 8 organs</span><em>1,048,973 pairs &middot; 377 genes</em></div>
+      <div class="ds zs"><b>TENX125</b><span>unseen-patient tonsil</span><em>zero-shot &middot; 8,192 cells</em></div>
+    </div>
+
+    <div class="explorer reveal" id="explorer">
+      <div class="explorer-top">
+        <div class="tabs" role="tablist" aria-label="Dataset" id="explorer-tabs"></div>
+        <div class="legend">
+          <span><i class="sw sw-gf"></i>GeneFlow</span>
+          <span><i class="sw sw-v2"></i>GeneFlowV2</span>
+        </div>
+      </div>
+      <div class="metric-groups" id="explorer-body"></div>
+      <details class="table-view">
+        <summary>Show full table</summary>
+        <div class="table-scroll"><table class="tbl" id="table-main"></table></div>
+      </details>
+      <p class="fineprint">Cycle metrics use independently trained and frozen UNI2-h H&amp;E&rarr;RNA predictors. Top-5@32 / MRR@32: retrieval of the paired RNA profile from candidate pools of up to 32. GeneFlowV2 at its default guidance <i>w</i><sub>CFG</sub>&nbsp;=&nbsp;2.</p>
+    </div>
+
+    <div class="sub-head reveal">
+      <h3 class="headline sm">Qualitative comparison</h3>
+      <p class="lede sm">Generated from the RNA profile of a held-out cell; the real crop is shown for reference only. GeneFlowV2 better captures nuclear shape, cellularity and tissue organization, where GeneFlow drifts toward stereotyped, dark, crowded nuclei.</p>
+    </div>
+    <div class="gallery reveal" id="gallery">
+      <div class="tabs" role="tablist" aria-label="Gallery dataset" id="gallery-tabs"></div>
+      <div class="gallery-body" id="gallery-body"></div>
+      <p class="fineprint"><a href="static/img/figures/qualitative.jpg" class="zoom-link">View original figure</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== CONTROL & COUNTERFACTUAL ============================== -->
+<section class="section dark" id="control">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="kicker">RNA controllability</h2>
+      <h3 class="headline">Change only the RNA. Watch the morphology follow.</h3>
+      <p class="lede">We hold the image-side starting state fixed (shared noise, or a shared inversion of a real patch) and change only the conditioning RNA. A controllable model should move toward the requested RNA category without leaving the real-image distribution.</p>
+    </div>
+
+    <!-- A/B matched-noise -->
+    <div class="demo reveal" id="ab-demo">
+      <div class="demo-title"><span class="step">a</span> Matched-noise generation from RNA profiles A and B</div>
+      <div class="demo-controls">
+        <div class="seg" role="group" aria-label="Example">
+          <span class="seg-label">Example</span>
+          <button class="seg-btn is-on" data-ex="1" aria-pressed="true">1</button>
+          <button class="seg-btn" data-ex="2" aria-pressed="false">2</button>
+        </div>
+        <div class="seg" role="group" aria-label="RNA profile">
+          <span class="seg-label">RNA profile</span>
+          <button class="seg-btn is-on" data-rna="A" aria-pressed="true">A</button>
+          <button class="seg-btn" data-rna="B" aria-pressed="false">B</button>
+        </div>
+        <button class="play" id="ab-play" aria-pressed="true"><span class="play-ico"></span><span class="play-txt">Auto-swap RNA</span></button>
+      </div>
+      <div class="ab-grid">
+        <div class="ab-col"><div class="col-label">Real<span class="lg-only">&nbsp;reference</span></div><div class="stack" data-ab="real"></div></div>
+        <div class="ab-col"><div class="col-label"><span class="chip chip-gf">GeneFlow</span></div><div class="stack" data-ab="gf"></div><img class="diff sm" data-abdiff="gf" alt="GeneFlow A/B difference" src="static/img/tiles/ab/ex1_gfdiff.jpg"><span class="diff-cap">|A &minus; B|</span></div>
+        <div class="ab-col"><div class="col-label"><span class="chip chip-v2">GeneFlowV2</span></div><div class="stack" data-ab="v2"></div><img class="diff sm" data-abdiff="v2" alt="GeneFlowV2 A/B difference" src="static/img/tiles/ab/ex1_v2diff.jpg"><span class="diff-cap">|A &minus; B|</span></div>
+        <aside class="ab-note">
+          <div class="note-k">What to look for</div>
+          <p>The real cells behind profiles A and B look clearly different.</p>
+          <p><span class="chip chip-gf">GeneFlow</span> renders almost the same image for both: its difference map stays black.</p>
+          <p><span class="chip chip-v2">GeneFlowV2</span> changes nuclear shape, cellular density and tissue organization with the profile, from the very same noise.</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Counterfactual compare -->
+    <div class="demo reveal" id="cf-demo">
+      <div class="demo-title"><span class="step">b</span> Source-anchored counterfactual editing <span class="muted">&mdash; drag the handle</span></div>
+      <div class="demo-controls">
+        <div class="seg" role="group" aria-label="Example">
+          <span class="seg-label">Example</span>
+          <button class="seg-btn is-on" data-ex="1" aria-pressed="true">1</button>
+          <button class="seg-btn" data-ex="2" aria-pressed="false">2</button>
+        </div>
+        <span class="hint">left: <b>reconstruction</b> (source RNA) &nbsp;&middot;&nbsp; right: <b>edit</b> (target RNA)</span>
+      </div>
+      <div class="cf-grid">
+        <div class="cf-col"><div class="col-label">Real source</div><img class="tile" data-cf="src" alt="Real source patch" src="static/img/tiles/cf/ex1_src.jpg"></div>
+        <div class="cf-col"><div class="col-label"><span class="chip chip-gf">GeneFlow</span></div>
+          <div class="compare" data-cmp="gf"><img class="cmp-a" alt="GeneFlow reconstruction" src="static/img/tiles/cf/ex1_gfrec.jpg"><img class="cmp-b" alt="GeneFlow counterfactual edit" src="static/img/tiles/cf/ex1_gfcf.jpg"><div class="cmp-handle"><span></span></div><span class="cmp-tag l">Recon</span><span class="cmp-tag r">Edit</span></div>
+          <img class="diff sm" data-cfdiff="gf" alt="GeneFlow recon/edit difference" src="static/img/tiles/cf/ex1_gfdiff.jpg"><span class="diff-cap">|Recon &minus; Edit|</span>
+        </div>
+        <div class="cf-col"><div class="col-label"><span class="chip chip-v2">GeneFlowV2</span></div>
+          <div class="compare" data-cmp="v2"><img class="cmp-a" alt="GeneFlowV2 reconstruction" src="static/img/tiles/cf/ex1_v2rec.jpg"><img class="cmp-b" alt="GeneFlowV2 counterfactual edit" src="static/img/tiles/cf/ex1_v2cf.jpg"><div class="cmp-handle"><span></span></div><span class="cmp-tag l">Recon</span><span class="cmp-tag r">Edit</span></div>
+          <img class="diff sm" data-cfdiff="v2" alt="GeneFlowV2 recon/edit difference" src="static/img/tiles/cf/ex1_v2diff.jpg"><span class="diff-cap">|Recon &minus; Edit|</span>
+        </div>
+        <div class="cf-col"><div class="col-label">Target reference</div><img class="tile" data-cf="tgt" alt="Real target reference patch" src="static/img/tiles/cf/ex1_tgt.jpg"><span class="diff-cap">evaluation only, never an input</span></div>
+      </div>
+      <input type="range" class="cmp-range" id="cmp-range" min="0" max="100" value="50" aria-label="Compare reconstruction and edit">
+    </div>
+
+    <div class="charts2 reveal">
+      <figure class="chart-card">
+        <figcaption><b>Matched-noise control</b> &middot; RNA Top-1 (%)</figcaption>
+        <div class="chart" id="chart-mn"></div>
+      </figure>
+      <figure class="chart-card">
+        <figcaption><b>Counterfactual editing</b> &middot; RNA Top-1 (%)</figcaption>
+        <div class="chart" id="chart-cf"></div>
+      </figure>
+    </div>
+    <div class="legend center reveal"><span><i class="sw sw-gf"></i>GeneFlow</span><span><i class="sw sw-v2"></i>GeneFlowV2 (<i>w</i><sub>CFG</sub>&nbsp;=&nbsp;2)</span></div>
+
+    <details class="table-view dark-tv reveal">
+      <summary>Show full controllability &amp; counterfactual table</summary>
+      <div class="table-scroll"><table class="tbl" id="table-control"></table></div>
+      <p class="fineprint">cFID in UNI2-h feature space. RNA Top-1 / UNI2-h Top-1: nearest-centroid target matching in predicted-RNA / pathology-feature space. Source SSIM measures preservation of the real source patch.</p>
+    </details>
+
+    <div class="split reveal">
+      <div class="split-text">
+        <h4 class="mini-head">An edit, not a re-draw</h4>
+        <p>Target-matching scores alone cannot tell an edit apart from discarding the source and sampling a typical target patch. On C1, generating from noise under the target RNA reaches a slightly lower target-RNA error, but its SSIM to the source collapses to 0.294. Editing keeps SSIM at 0.906 and still lowers target-RNA error by 16% relative to reconstruction, improving 166 of 200 pairs.</p>
+        <p class="fineprint">&ldquo;Counterfactual&rdquo; denotes model-predicted morphology under an alternative observed RNA profile, not an experimentally established causal effect.</p>
+      </div>
+      <figure class="chart-card">
+        <figcaption><b>Source preservation on C1</b> &middot; GeneFlowV2, <i>w</i><sub>CFG</sub>&nbsp;=&nbsp;2</figcaption>
+        <div class="chart" id="chart-scatter"></div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== BEYOND LABELS ============================== -->
+<section class="section" id="beyond">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <h2 class="kicker">Beyond cell-type labels</h2>
+      <h3 class="headline">It matters <em>which</em> genes you change</h3>
+      <p class="lede">From one source profile we move a target gene program toward its endpoint in graded doses, alongside an equal-norm control that perturbs expression-matched non-program genes. Noise and all other settings are fixed.</p>
+    </div>
+
+    <div class="demo light reveal" id="dose-demo">
+      <div class="dose-top">
+        <label for="dose" class="seg-label">Perturbation dose</label>
+        <input type="range" id="dose" min="0" max="4" step="1" value="4" aria-valuetext="dose 1.00">
+        <output id="dose-out">1.00</output>
+        <button class="play" id="dose-play" aria-pressed="true"><span class="play-ico"></span><span class="play-txt">Play</span></button>
+      </div>
+      <div class="dose-grid">
+        <div class="dose-col">
+          <div class="col-label"><span class="chip chip-v2">GeneFlowV2</span> target program</div>
+          <img class="tile" data-dose="v2_target" alt="GeneFlowV2 target program" src="static/img/tiles/dose/v2_target_d4.jpg">
+          <img class="diff sm" data-dosediff="v2_target" alt="Difference from dose 0" src="static/img/tiles/dose/v2_target_diff_d4.jpg">
+        </div>
+        <div class="dose-col">
+          <div class="col-label"><span class="chip chip-v2">GeneFlowV2</span> matched control</div>
+          <img class="tile" data-dose="v2_control" alt="GeneFlowV2 matched control" src="static/img/tiles/dose/v2_control_d4.jpg">
+          <img class="diff sm" data-dosediff="v2_control" alt="Difference from dose 0" src="static/img/tiles/dose/v2_control_diff_d4.jpg">
+        </div>
+        <div class="dose-col">
+          <div class="col-label"><span class="chip chip-gf">GeneFlow</span> target program</div>
+          <img class="tile" data-dose="gf_target" alt="GeneFlow target program" src="static/img/tiles/dose/gf_target_d4.jpg">
+          <img class="diff sm" data-dosediff="gf_target" alt="Difference from dose 0" src="static/img/tiles/dose/gf_target_diff_d4.jpg">
+        </div>
+        <div class="dose-col">
+          <div class="col-label"><span class="chip chip-gf">GeneFlow</span> matched control</div>
+          <img class="tile" data-dose="gf_control" alt="GeneFlow matched control" src="static/img/tiles/dose/gf_control_d4.jpg">
+          <img class="diff sm" data-dosediff="gf_control" alt="Difference from dose 0" src="static/img/tiles/dose/gf_control_diff_d4.jpg">
+        </div>
+      </div>
+      <p class="fineprint">Graded epithelial-marker program, <i>w</i><sub>CFG</sub>&nbsp;=&nbsp;1. Small maps: per-pixel |RGB &minus; dose-0 image|, shared linear scale. <a href="static/img/figures/perturbation.jpg" class="zoom-link">View original figure with response curves</a>.</p>
+    </div>
+
+    <div class="evidence">
+      <div class="ev reveal">
+        <div class="ev-k">Targeted perturbation</div>
+        <div class="ev-title">Dose specificity &Delta;&rho;</div>
+        <div class="ev-row"><span>GeneFlow</span><b class="neg">&minus;0.194</b></div>
+        <div class="ev-row"><span>GeneFlowV2 <i>w</i>=1</span><b>0.339</b></div>
+        <div class="ev-row hl"><span>GeneFlowV2 <i>w</i>=2</span><b>0.433</b></div>
+        <p>Improvement 0.628 [95% CI 0.317, 0.994]; positive for 11/12 held-out sources and all seeds. GeneFlowV2 responds to <em>gene identity</em>, not just perturbation magnitude.</p>
+      </div>
+      <div class="ev reveal">
+        <div class="ev-k">Within-type control</div>
+        <div class="ev-title">Correct-vs-swapped margin</div>
+        <div class="ev-row"><span>GeneFlow</span><b>0.000</b></div>
+        <div class="ev-row"><span>GeneFlowV2 <i>w</i>=1</span><b>0.119</b></div>
+        <div class="ev-row hl"><span>GeneFlowV2 <i>w</i>=2</span><b>0.167</b></div>
+        <p>Two profiles from the <em>same</em> annotated cell type, identical noise. GeneFlowV2's images are closer to their own profile in every cell type, and the margin vanishes under permuted targets.</p>
+      </div>
+      <div class="ev reveal">
+        <div class="ev-k">Not a retraining artifact</div>
+        <div class="ev-title">Official GeneFlow weights</div>
+        <a class="ev-img" href="static/img/figures/official_c1.jpg"><img class="zoomable" src="static/img/figures/official_c1.jpg" alt="Official GeneFlow checkpoint on C1: rows are noise seeds, columns are RNA profiles from five categories." loading="lazy"></a>
+        <p>The released GeneFlow checkpoint (C1 shown; <a href="static/img/figures/official_p1.jpg" class="zoom-link">P1</a>) shows the same bypass: across five RNA categories, rows (seeds) differ far more than columns (RNA).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== BIBTEX ============================== -->
+<section class="section tint" id="bibtex">
+  <div class="wrap narrow reveal">
+    <h2 class="kicker">Citation</h2>
+    <div class="bib">
+      <button class="copy" id="copy-bib" aria-label="Copy BibTeX">Copy</button>
+<pre id="bib-text">@inproceedings{guo2027geneflowv2,
+  title     = {GeneFlowV2: RNA-Controllable Histology Generation and Counterfactual Editing},
+  author    = {Guo, Changlu and Christensen, Anders Nymark and Dahl, Anders and Yu, Lequan and Hannemose, Morten Rieger},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=UjbhM3TSyJ}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p><b>GeneFlowV2</b> &middot; ICLR 2027 &middot; Technical University of Denmark &amp; The University of Hong Kong</p>
+    <p class="muted">Baseline: GeneFlow (Wang et al., NeurIPS 2025). Data: 10x Genomics Xenium and HEST-1K (Jaume et al.). Feel free to borrow this page's source with attribution.</p>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged figure" hidden>
+  <button class="lb-close" aria-label="Close">&times;</button>
+  <img alt="">
+</div>
+<div class="tooltip" id="tooltip" role="status" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="static/js/main.js"></script>
+</body>
+</html>
