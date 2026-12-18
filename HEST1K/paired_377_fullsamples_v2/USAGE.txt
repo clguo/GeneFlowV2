@@ -1,0 +1,80 @@
+HEST paired RNA-image data: complete QC-passing cells within selected samples
+
+This revision removes the exact 1,000,000 target, per-sample allocations,
+random candidate sampling and early stopping. The final number is determined
+only by the selected source samples and the existing quality filters.
+It preserves the 377 genes, raw Q20 counts, 64-micron field, 256x256 RGB
+images and all QC thresholds of paired_1m_377_v1.
+
+Frozen cohort: 14 samples, excluding TENX125 by user choice; 1,050,300
+thumbnail-prescreen candidates before final image QC. No fixed retained count.
+
+Cohort setup (one time; already completed for this release)
+  python build.py plan
+    Include all 15 compatible sources, about 1.72 million prescreen candidates.
+  python build.py plan --exclude-sample TENX125
+    Include 14 complete sources, about 1.05 million prescreen candidates.
+    This is a scale-based whole-sample exclusion and must be disclosed.
+Exact retained counts are unknown until full-resolution QC completes.
+Do not tune quality thresholds to make the final total approach a target.
+
+The cohort is frozen in build_config.json and sample_ids.txt before export.
+Submit submit_export.sh with an LSF array matching the number of selected
+samples, then submit submit_finalize.sh with a successful-array dependency.
+Each export task runs validate.py --sample-id before reporting success.
+The dataset is ready only when dataset_summary.json says complete_validated.
+
+Audit
+  sample_capacity.csv: RNA and thumbnail QC capacity for every selected source.
+  shards/<sample>/summary.json: examined, accepted and rejected counts.
+  shards/<sample>/rejected_full_resolution_qc.parquet: every rejected pair ID,
+    source row and all five image QC metrics.
+  validate.py checks that accepted and rejected IDs partition ALL prescreen
+    candidates exactly, with no omissions or duplicates. It checks QC decisions,
+    all retained pixel/count checksums, gene order, counts against source
+    candidates and raw transcript/WSI spot checks.
+  The merged RNA matrix is checked against all selected candidate count rows.
+
+Final artifacts
+  genes.txt: fixed ordered vocabulary; never reorder columns.
+  manifest.parquet: RNA-image pairs with source IDs, geometry and QC metrics.
+  rna.h5ad: raw sparse Q20 counts aligned exactly to the manifest.
+  shards/<sample>/shard_*.h5: lossless RGB images and paired raw counts.
+  class_counts.csv: observed organ counts; no class balancing.
+  dataset.py: HestPairs, compatible with the previous dataset loader.
+    ds = HestPairs('/absolute/path/to/paired_377_fullsamples_v2')
+    RNA defaults to log1p(10000 * counts / common377_total).
+
+Train/validation split (80:20, seed 42)
+  create_split.py runs only after full data validation and reuses the C2
+  spatial_contiguous_holdout_with_guard_band implementation per source WSI.
+  It uses native crop-box centers and actual native crop widths, not the
+  resized output resolution. All overlapping training candidates form a
+  buffer excluded from both train and val, but remain in the master dataset.
+  80:20 refers to retained train + val pairs after removing that buffer.
+  No separate test set is defined, as requested.
+
+  split_manifest_seed42.json: shared split for training and validation.
+  splits/train.parquet and splits/val.parquet: views retaining original
+    RNA row and image shard references; no images or RNA are duplicated.
+  splits/buffer.parquet: excluded boundary cells, with their provenance.
+  splits/audit.json: required passed audit before consuming the split.
+  splits/class_counts.csv: train/val/buffer counts per organ.
+
+  from dataset import HestPairs
+  train = HestPairs(root, manifest='splits/train.parquet')
+  val = HestPairs(root, manifest='splits/val.parquet')
+
+  Audit requires disjoint IDs, complete train/val/buffer accounting, zero
+  positive-area cross-split native crop-box intersections, zero shared image
+  hashes across splits, and validation of the saved manifests and file hashes.
+  Fix this split across all model comparisons. Fit any learned preprocessing
+  and evaluator parameters only on train. Per-cell RNA library normalization
+  needs no statistics from val. The existing generic GeneFlowV4 launch script
+  still needs the new sharded-data interface; these views do not modify it.
+
+  This is within-slide spatial holdout, as in C2, not a patient-held-out or
+  slide-held-out test. Registration relies on the original HEST alignment.
+
+The earlier exact-million export is preserved separately. pipeline_test is a
+small real-source integration test, not the final cohort or a released dataset.
