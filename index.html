@@ -25,7 +25,8 @@
 <body>
 
 <!-- ============================================================
-     Links: Paper -> OpenReview, Code -> github.com/clguo/GeneFlowV2.
+     Links: Paper -> OpenReview, Code -> github.com/clguo/GeneFlowV2,
+     Models / Data -> huggingface.co/ChangluGuo.
      Add data-soon="true" to a button to render it as "coming soon".
      ============================================================ -->
 
@@ -47,7 +48,7 @@
   <div class="hero-shade" aria-hidden="true"></div>
 
   <div class="hero-inner">
-    <div class="venue"><span class="venue-pill">ICLR 2027</span></div>
+    <div class="venue"><span class="venue-pill">ICLR 2027</span><span class="venue-pill scale-pill">1M-scale &middot; 8 organs</span></div>
     <h1 class="title">GeneFlow<span class="v2">V2</span></h1>
     <p class="subtitle">RNA-Controllable Histology Generation and Counterfactual Editing</p>
 
@@ -72,6 +73,18 @@
         <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
         Code
       </a>
+      <a class="btn" href="https://huggingface.co/ChangluGuo/GeneFlowV2" target="_blank" rel="noopener">
+        <span class="hf" aria-hidden="true">&#129303;</span>
+        Models
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/ChangluGuo/GeneFlowV2-Xenium-Melanoma" target="_blank" rel="noopener">
+        <span class="hf" aria-hidden="true">&#129303;</span>
+        Xenium Data
+      </a>
+      <a class="btn" href="https://huggingface.co/datasets/ChangluGuo/GeneFlowV2-HEST1K" target="_blank" rel="noopener">
+        <span class="hf" aria-hidden="true">&#129303;</span>
+        HEST-1K Data <span class="btn-tag">1M</span>
+      </a>
       <a class="btn" href="#bibtex">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8 3 12l4 4M17 8l4 4-4 4M14 4l-4 16"/></svg>
         BibTeX
@@ -95,7 +108,7 @@
     </div>
     <div class="stat reveal">
       <div class="stat-num" data-count="50.6" data-decimals="1" data-prefix="−" data-suffix="%">−50.6%</div>
-      <div class="stat-label">UNI2-h FID on the 1M-cell, 8-organ HEST-1K benchmark</div>
+      <div class="stat-label">UNI2-h FID on the <span class="hl">1M-cell</span>, 8-organ HEST-1K benchmark</div>
     </div>
     <div class="stat reveal">
       <div class="stat-num" data-count="55.4" data-decimals="1" data-suffix="%">55.4%</div>
@@ -113,7 +126,7 @@
   <div class="wrap narrow reveal">
     <h2 class="kicker">Abstract</h2>
     <p class="abstract">
-      Spatial transcriptomics (ST) aligns gene expression with histopathological morphology, enabling the investigation of how molecular states translate into observable visual phenotypes. However, RNA-conditioned generative models may produce visually realistic tissue images while underutilizing transcriptomic inputs, limiting their conditional fidelity and controllability. We introduce <b>GeneFlowV2</b>, a rectified-flow framework for generating cellular-level histopathological images from single-cell gene expression profiles. GeneFlowV2 integrates gene-aware RNA encoding with global and spatial conditioning, and further introduces a matched-versus-shuffled RNA ranking objective to enhance the model's sensitivity to transcriptomic variation. The model generates high-quality H&amp;E histopathology images and supports RNA-conditioned visual counterfactual generation by editing an observed single-cell RNA profile toward a target RNA profile. Under the same spatially guarded evaluation protocol, across three 100K-scale and one 1M-scale image&ndash;gene paired datasets, GeneFlowV2 consistently outperforms GeneFlow in all experiments, demonstrating improved image generation quality, and stronger responsiveness to RNA conditioning.
+      Spatial transcriptomics (ST) aligns gene expression with histopathological morphology, enabling the investigation of how molecular states translate into observable visual phenotypes. However, RNA-conditioned generative models may produce visually realistic tissue images while underutilizing transcriptomic inputs, limiting their conditional fidelity and controllability. We introduce <b>GeneFlowV2</b>, a rectified-flow framework for generating cellular-level histopathological images from single-cell gene expression profiles. GeneFlowV2 integrates gene-aware RNA encoding with global and spatial conditioning, and further introduces a matched-versus-shuffled RNA ranking objective to enhance the model's sensitivity to transcriptomic variation. The model generates high-quality H&amp;E histopathology images and supports RNA-conditioned visual counterfactual generation by editing an observed single-cell RNA profile toward a target RNA profile. Under the same spatially guarded evaluation protocol, across three 100K-scale and <b class="hl">one 1M-scale</b> image&ndash;gene paired datasets, GeneFlowV2 consistently outperforms GeneFlow in all experiments, demonstrating improved image generation quality, and stronger responsiveness to RNA conditioning.
     </p>
   </div>
 </section>
@@ -236,7 +249,7 @@
       <div class="ds"><b>Xenium C1</b><span>skin melanoma</span><em>100,597 pairs &middot; 282 genes</em></div>
       <div class="ds"><b>Xenium C2</b><span>skin melanoma</span><em>63,089 pairs &middot; 382 genes</em></div>
       <div class="ds"><b>Xenium P1</b><span>skin melanoma</span><em>91,099 pairs &middot; 5,006 genes</em></div>
-      <div class="ds big"><b>HEST-1K</b><span>14 FFPE slides &middot; 8 organs</span><em>1,048,973 pairs &middot; 377 genes</em></div>
+      <div class="ds big"><i class="ds-tag">1M-scale</i><b>HEST-1K</b><span>14 FFPE slides &middot; 8 organs</span><em><strong class="hl">1,048,973 pairs</strong> &middot; 377 genes</em></div>
       <div class="ds zs"><b>TENX125</b><span>unseen-patient tonsil</span><em>zero-shot &middot; 8,192 cells</em></div>
     </div>
 

@@ -260,6 +260,15 @@ b { font-weight: 600; }
 .ds.big { background: linear-gradient(var(--card), var(--card)) padding-box, var(--grad) border-box; border: 1.5px solid transparent; }
 .ds.zs { border-style: dashed; }
 
+/* ---------------- scale & Hugging Face links ---------------- */
+.venue-pill + .venue-pill { margin-left: 10px; }
+.scale-pill { background: var(--grad); border-color: transparent; box-shadow: 0 0 26px rgba(239,93,151,.45); }
+.btn .hf { font-size: 17px; line-height: 1; }
+.btn-tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; background: var(--grad); }
+.hl, .abstract b.hl { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 700; }
+.ds.big { position: relative; }
+.ds .ds-tag { position: absolute; top: -10px; right: 12px; font: 700 11px/1 var(--font); font-style: normal; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--grad); padding: 5px 9px; border-radius: 999px; box-shadow: 0 4px 14px rgba(192,77,216,.35); }
+
 /* ---------------- explorer ---------------- */
 .explorer, .gallery { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); }
 .explorer-top { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
