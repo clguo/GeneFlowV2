@@ -133,7 +133,7 @@ for path in (rna / "quality/evaluation_protocol.json", cf / "quality/evaluation_
 
 for path in (rna / "report/summary_complete.json", cf / "report/summary_complete.json"):
     report = json.loads(path.read_text())
-    assert report["status"] == "baseline_complete_pending_v4"
+    assert report["status"] == "baseline_complete_pending_v2"
 print("authenticated P1 multiblock newRNAcontrol/newCF baseline evaluation")
 '
 

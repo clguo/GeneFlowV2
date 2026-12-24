@@ -25,9 +25,9 @@ from eval.finaleval.p1.newrnacontrol.protocol import (  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 COMPARISONS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary_system"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance_ablation"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary_system"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance_ablation"),
 )
 LEGACY_METRICS = (
     "category_switch_margin",
@@ -274,15 +274,15 @@ def main() -> None:
         json.dump(
             {
                 "suite": "p1_seven_category_bidirectional_cf_raw_target_v3" if FULL_PATCH_EVALUATION else "p1_seven_category_bidirectional_cf_v2",
-                "status": "baseline_complete_pending_v4" if FULL_PATCH_EVALUATION and len(CONDITIONS) == 1 else "complete",
+                "status": "baseline_complete_pending_v2" if FULL_PATCH_EVALUATION and len(CONDITIONS) == 1 else "complete",
                 "primary_output_variant": primary_variant,
                 "input_protocol": "complete RGB patches; no ROI crop or mask" if FULL_PATCH_EVALUATION else "zero-context ROI",
                 "directions_averaged_within_pair": True,
                 "spatial_block_cluster_inference": True,
                 "conditions": list(CONDITIONS),
-                "primary_system_comparison": "geneflowv4_cfg2 minus geneflow_cfg1" if active_comparisons else None,
-                "same_cfg_diagnostic": "geneflowv4_cfg1 minus geneflow_cfg1" if active_comparisons else None,
-                "guidance_ablation": "geneflowv4_cfg2 minus geneflowv4_cfg1" if active_comparisons else None,
+                "primary_system_comparison": "geneflowv2_cfg2 minus geneflow_cfg1" if active_comparisons else None,
+                "same_cfg_diagnostic": "geneflowv2_cfg1 minus geneflow_cfg1" if active_comparisons else None,
+                "guidance_ablation": "geneflowv2_cfg2 minus geneflowv2_cfg1" if active_comparisons else None,
                 "outputs": outputs,
             },
             handle,

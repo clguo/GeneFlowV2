@@ -53,7 +53,7 @@ def main():
     assert_independent_endpoints(endpoint_ids, reference_ids, nested)
     assert nested["source_train_sha256"] == sha256_file(TRAIN_ROWS)
     assert nested["source_val_sha256"] == sha256_file(VAL_ROWS)
-    checkpoint_path = PROJECT / "HEST1K/geneflowv4_fullsamples_training/checkpoints/checkpoint_epoch_12.pt"
+    checkpoint_path = PROJECT / "HEST1K/geneflowv2_fullsamples_training/checkpoints/checkpoint_epoch_12.pt"
     checkpoint = torch.load(str(checkpoint_path), map_location="cpu", mmap=True, weights_only=False)
     assert checkpoint["epoch"] + 1 == 12 and checkpoint["epoch_complete"]
     assert checkpoint["split_manifest_sha256"] == OUTER_SPLIT_MANIFEST_SHA256
@@ -70,9 +70,9 @@ def main():
     ]
     protocol = {
         "suite": panel["suite"], "status": "inputs_frozen",
-        "v4_checkpoint": str(checkpoint_path), "v4_epoch": 12,
+        "v2_checkpoint": str(checkpoint_path), "v2_epoch": 12,
         "he2rna_checkpoint": str(evaluator_path), "he2rna_epoch": 19,
-        "conditions": ["geneflow_cfg1", "geneflowv4_cfg2"],
+        "conditions": ["geneflow_cfg1", "geneflowv2_cfg2"],
         "guidance_selection": "CFG=2 fixed from the existing primary protocol before this evaluation",
         "outer_split_manifest_sha256": OUTER_SPLIT_MANIFEST_SHA256,
         "pair_count": 300, "direction_count_per_condition": 600,
@@ -96,7 +96,7 @@ def main():
     else:
         atomic_json(destination, protocol)
     print({"status": "preflight_passed", "pairs": len(pairs), "references": len(references),
-           "v4_epoch": 12, "evaluator_epoch": 19, "protocol": str(destination)}, flush=True)
+           "v2_epoch": 12, "evaluator_epoch": 19, "protocol": str(destination)}, flush=True)
 
 
 if __name__ == "__main__":

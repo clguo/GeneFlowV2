@@ -12,7 +12,7 @@
 set -euo pipefail
 SUITE=/work3/chagu/extraspace/iclr2027/PerturbFlow/eval/finaleval/p1/newcf
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
-CONDITIONS=(geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2)
+CONDITIONS=(geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2)
 INDEX=$((LSB_JOBINDEX - 1))
 CONDITION=${CONDITIONS[$((INDEX / 12))]}
 SHARD=$((INDEX % 12))

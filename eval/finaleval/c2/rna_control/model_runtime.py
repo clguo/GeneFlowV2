@@ -19,10 +19,10 @@ def torch_checkpoint(path: str | Path) -> Mapping[str, Any]:
 
 
 def reference_gene_names() -> list[str]:
-    checkpoint = torch_checkpoint(get_method("full_v4").default_checkpoint)
+    checkpoint = torch_checkpoint(get_method("full_v2").default_checkpoint)
     genes = [str(value) for value in checkpoint.get("gene_names", ())]
     if len(genes) != EXPECTED_GENE_COUNT:
-        raise ValueError("frozen C2 V4 checkpoint does not expose 382 genes")
+        raise ValueError("frozen C2 GeneFlowV2 checkpoint does not expose 382 genes")
     return genes
 
 
@@ -42,8 +42,8 @@ def load_generator(
     genes = reference_gene_names()
     saved_genes = [str(value) for value in checkpoint.get("gene_names", ())]
     if saved_genes != genes:
-        raise ValueError(f"{spec.key} gene order differs from frozen C2 V4")
-    if spec.loader_kind == "geneflowv4":
+        raise ValueError(f"{spec.key} gene order differs from frozen C2 GeneFlowV2")
+    if spec.loader_kind == "geneflowv2":
         model = resolve_loader(spec)(requested, device)
     else:
         config = checkpoint.get("model_config")

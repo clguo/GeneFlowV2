@@ -34,7 +34,7 @@ from scipy.spatial import cKDTree
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rectified.geneflowv3_train import load_image_paths, set_seed
+from rectified.training_utils import load_image_paths, set_seed
 from src.spatial_split import load_spatial_coordinates, load_split_manifest
 from src.utils import parse_adata
 
@@ -58,7 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--adata", required=True)
     parser.add_argument("--image_paths", required=True)
     parser.add_argument("--official_checkpoint", required=True)
-    parser.add_argument("--v4_split_manifest", required=True)
+    parser.add_argument("--v2_split_manifest", required=True)
     parser.add_argument("--output_dir", required=True)
 
     parser.add_argument("--layer", default=None)
@@ -460,24 +460,24 @@ def main() -> None:
 
     write_json(output_dir / "official_checkpoint_provenance.json", provenance)
 
-    v4_manifest = load_split_manifest(args.v4_split_manifest, cell_ids)
-    v4_train = indices_from_ids(cell_ids, v4_manifest["train_cell_ids"])
-    v4_val = indices_from_ids(cell_ids, v4_manifest["val_cell_ids"])
-    v4_summary, _, _ = overlap_for_split(
+    v2_manifest = load_split_manifest(args.v2_split_manifest, cell_ids)
+    v2_train = indices_from_ids(cell_ids, v2_manifest["train_cell_ids"])
+    v2_val = indices_from_ids(cell_ids, v2_manifest["val_cell_ids"])
+    v2_summary, _, _ = overlap_for_split(
         cell_ids,
         coordinates,
-        v4_train,
-        v4_val,
+        v2_train,
+        v2_val,
         args.patch_size,
         include_per_cell=False,
     )
-    v4_summary.update(
+    v2_summary.update(
         {
-            "manifest_path": str(Path(args.v4_split_manifest).resolve()),
-            "manifest_sha256": v4_manifest["manifest_sha256"],
-            "strategy": v4_manifest["strategy"],
-            "buffer_dropped_count": v4_manifest["buffer_dropped_count"],
-            "manifest_overlap_audit": v4_manifest[
+            "manifest_path": str(Path(args.v2_split_manifest).resolve()),
+            "manifest_sha256": v2_manifest["manifest_sha256"],
+            "strategy": v2_manifest["strategy"],
+            "buffer_dropped_count": v2_manifest["buffer_dropped_count"],
+            "manifest_overlap_audit": v2_manifest[
                 "overlap_audit_train_cells_with_val_overlap"
             ],
         }
@@ -506,7 +506,7 @@ def main() -> None:
         },
         "official_checkpoint_provenance": provenance,
         "checkpoint_exact_overlap": exact_summary,
-        "v4_guarded_spatial_split": v4_summary,
+        "v2_guarded_spatial_split": v2_summary,
         "claim_status": {
             "exact_official_checkpoint_split_recoverable": exact_recoverable,
             "allowed_wording": (
@@ -538,8 +538,8 @@ def main() -> None:
             f"{100 * report['official_public_protocol']['monte_carlo']['validation_overlap_fraction']['median']:.2f}%"
         ),
         (
-            "- V4 guarded-split validation overlap: "
-            f"{100 * v4_summary['validation_overlap_fraction']:.2f}%"
+            "- GeneFlowV2 guarded-split validation overlap: "
+            f"{100 * v2_summary['validation_overlap_fraction']:.2f}%"
         ),
         "",
         "Use the wording in spatial_leakage_audit_summary.json; do not promote a protocol-level risk to an exact checkpoint claim unless exact IDs are present.",

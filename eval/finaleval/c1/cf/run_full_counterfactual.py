@@ -41,11 +41,11 @@ DEFAULT_PANEL_DIR = (
 )
 DEFAULT_OUTPUT_ROOT = PROJECT_ROOT / "eval/finaleval/c1/cf/results/full"
 CONDITIONS = {
-    "geneflow_cfg1": ("official_arch_v4_hparams", 1.0, "baseline"),
-    "geneflowv4_cfg1": ("full_v4", 1.0, "appendix"),
-    "geneflowv4_cfg2": ("full_v4", 2.0, "primary"),
-    "geneflowv4_cfg3": ("full_v4", 3.0, "appendix"),
-    "geneflowv4_cfg4": ("full_v4", 4.0, "appendix"),
+    "geneflow_cfg1": ("official_arch_v2_hparams", 1.0, "baseline"),
+    "geneflowv2_cfg1": ("full_v2", 1.0, "appendix"),
+    "geneflowv2_cfg2": ("full_v2", 2.0, "primary"),
+    "geneflowv2_cfg3": ("full_v2", 3.0, "appendix"),
+    "geneflowv2_cfg4": ("full_v2", 4.0, "appendix"),
 }
 
 
@@ -246,11 +246,11 @@ def main() -> None:
         "condition_role": role,
         "method": method,
         "guidance_scale": guidance_scale,
-        "primary_comparison": "geneflowv4_cfg2 minus geneflow_cfg1",
+        "primary_comparison": "geneflowv2_cfg2 minus geneflow_cfg1",
         "appendix_only_conditions": [
-            "geneflowv4_cfg1",
-            "geneflowv4_cfg3",
-            "geneflowv4_cfg4",
+            "geneflowv2_cfg1",
+            "geneflowv2_cfg3",
+            "geneflowv2_cfg4",
         ],
         "shard_index": args.shard_index,
         "shard_count": args.shard_count,

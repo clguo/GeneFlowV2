@@ -10,6 +10,6 @@
 #BSUB -e /work3/chagu/extraspace/iclr2027/PerturbFlow/HEST1K/paired_377_fullsamples_v2/logs/hest_e12_cf_%J_%I.err
 
 set -Eeuo pipefail
-conditions=(geneflow_cfg1 geneflowv4_cfg2)
+conditions=(geneflow_cfg1 geneflowv2_cfg2)
 condition=${conditions[$LSB_JOBINDEX-1]}
 bash /work3/chagu/extraspace/iclr2027/PerturbFlow/HEST1K/paired_377_fullsamples_v2/newcf/run_epoch12_disease_state_cf.sh "$condition"

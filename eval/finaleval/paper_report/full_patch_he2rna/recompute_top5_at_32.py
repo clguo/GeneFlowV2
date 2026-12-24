@@ -42,7 +42,7 @@ def task(
     source: Path,
     expected_source_method: str,
     expected_report_method: str | None,
-    expected_v4_variant: str | None,
+    expected_v2_variant: str | None,
 ) -> dict[str, Any]:
     return {
         "key": key,
@@ -51,7 +51,7 @@ def task(
         "source": source,
         "expected_source_method": expected_source_method,
         "expected_report_method": expected_report_method,
-        "expected_v4_variant": expected_v4_variant,
+        "expected_v2_variant": expected_v2_variant,
     }
 
 
@@ -61,9 +61,9 @@ TASKS = {
         "GeneFlow",
         1.0,
         PROJECT
-        / "eval/results/c1_guarded_official_arch_v4_hparams_imgq_seed1000_v1"
-        / "corpora/official_arch_v4_hparams/seed_1000_dopri5_conditional",
-        "GeneFlow-OfficialArch-V4Hparams",
+        / "eval/results/c1_guarded_official_arch_v2_hparams_imgq_seed1000_v1"
+        / "corpora/official_arch_v2_hparams/seed_1000_dopri5_conditional",
+        "GeneFlow-OfficialArch-V2Hparams",
         None,
         None,
     ),
@@ -74,8 +74,8 @@ TASKS = {
         PROJECT
         / "eval/results/c1_guarded_path_ablation_imgq_seed1000_v1"
         / "corpora/global_only/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4-GlobalOnly",
+        "GeneFlowV2",
+        "GeneFlowV2-GlobalOnly",
         "global_only",
     ),
     "spatial_only": task(
@@ -85,8 +85,8 @@ TASKS = {
         PROJECT
         / "eval/results/c1_guarded_path_ablation_imgq_seed1000_v1"
         / "corpora/spatial_only/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4-SpatialOnly",
+        "GeneFlowV2",
+        "GeneFlowV2-SpatialOnly",
         "spatial_only",
     ),
     "all_observed": task(
@@ -95,8 +95,8 @@ TASKS = {
         2.0,
         PROJECT
         / "eval/finaleval/c1/cfg2_generation/all_observed/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4-AllObserved",
+        "GeneFlowV2",
+        "GeneFlowV2-AllObserved",
         "all_observed",
     ),
     "no_cell_token": task(
@@ -106,8 +106,8 @@ TASKS = {
         PROJECT
         / "eval/results/c1_guarded_path_ablation_imgq_seed1000_v1"
         / "corpora/no_cell_token/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4-NoCellToken",
+        "GeneFlowV2",
+        "GeneFlowV2-NoCellToken",
         "no_cell_token",
     ),
     "no_ranking": task(
@@ -116,8 +116,8 @@ TASKS = {
         2.0,
         PROJECT
         / "eval/finaleval/c1/cfg2_generation/no_ranking/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4-NoRanking",
+        "GeneFlowV2",
+        "GeneFlowV2-NoRanking",
         "no_ranking",
     ),
     "cfg1": task(
@@ -126,37 +126,37 @@ TASKS = {
         1.0,
         PROJECT
         / "eval/results/c1_guarded_5method_imgq_v1"
-        / "corpora/full_v4/seed_1000_dopri5_cfg1",
-        "GeneFlowV4",
-        "GeneFlowV4",
-        "full_v4",
+        / "corpora/full_v2/seed_1000_dopri5_cfg1",
+        "GeneFlowV2",
+        "GeneFlowV2",
+        "full_v2",
     ),
     "cfg2": task(
         "cfg2",
         "GeneFlowV2 (CFG=2)",
         2.0,
         PROJECT / "eval/CFG2/results/seed_1000_dopri5_cfg2",
-        "GeneFlowV4",
-        "GeneFlowV4",
-        "full_v4",
+        "GeneFlowV2",
+        "GeneFlowV2",
+        "full_v2",
     ),
     "cfg3": task(
         "cfg3",
         "GeneFlowV2 (CFG=3)",
         3.0,
         PROJECT / "eval/CFG3/results/seed_1000_dopri5_cfg3",
-        "GeneFlowV4",
-        "GeneFlowV4",
-        "full_v4",
+        "GeneFlowV2",
+        "GeneFlowV2",
+        "full_v2",
     ),
     "cfg4": task(
         "cfg4",
         "GeneFlowV2 (CFG=4)",
         4.0,
         PROJECT / "eval/CFG4/results/seed_1000_dopri5_cfg4",
-        "GeneFlowV4",
-        "GeneFlowV4",
-        "full_v4",
+        "GeneFlowV2",
+        "GeneFlowV2",
+        "full_v2",
     ),
 }
 
@@ -261,7 +261,7 @@ def run_one(
         output_dir=output.resolve(),
         expected_source_method=str(task_spec["expected_source_method"]),
         expected_report_method=task_spec["expected_report_method"],
-        expected_v4_variant=task_spec["expected_v4_variant"],
+        expected_v2_variant=task_spec["expected_v2_variant"],
     )
     args = argparse.Namespace(
         source_run=None,

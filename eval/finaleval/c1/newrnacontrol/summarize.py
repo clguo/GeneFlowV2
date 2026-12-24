@@ -41,9 +41,9 @@ PAIR_METRICS = (
     "category_direction_cosine",
 )
 COMPARISONS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary_system"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance_ablation"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary_system"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance_ablation"),
 )
 
 
@@ -256,9 +256,9 @@ def main() -> None:
         "latent_seeds_are_technical_replicates": True,
         "seed_averaged_before_inference": True,
         "all_cross_method_latent_hashes_equal": True,
-        "primary_system_comparison": "geneflowv4_cfg2 minus geneflow_cfg1",
-        "same_cfg_diagnostic": "geneflowv4_cfg1 minus geneflow_cfg1",
-        "guidance_ablation": "geneflowv4_cfg2 minus geneflowv4_cfg1",
+        "primary_system_comparison": "geneflowv2_cfg2 minus geneflow_cfg1",
+        "same_cfg_diagnostic": "geneflowv2_cfg1 minus geneflow_cfg1",
+        "guidance_ablation": "geneflowv2_cfg2 minus geneflowv2_cfg1",
         "bootstrap_resamples": args.bootstrap_resamples,
         "sign_flip_resamples": args.sign_flip_resamples,
         "outputs": {},

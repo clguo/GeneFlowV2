@@ -29,7 +29,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--result-root", type=Path, default=ROOT)
     parser.add_argument(
         "--conditions", nargs="+", choices=tuple(CONDITION_REGISTRY),
-        default=["geneflow_cfg1", "geneflowv4_cfg1", "geneflowv4_cfg2"],
+        default=["geneflow_cfg1", "geneflowv2_cfg1", "geneflowv2_cfg2"],
     )
     parser.add_argument("--selection-condition", choices=tuple(CONDITION_REGISTRY))
     parser.add_argument("--selection-metric", default="uni2h_target_state_margin_gain")
@@ -51,8 +51,8 @@ def main() -> None:
     selection_condition = args.selection_condition or conditions[-1]
     labels = tuple(
         (
-            f"V4 e{json.loads((root / f'runs/{condition}/shard_00/generation_protocol.json').read_text())['model']['epoch']} CFG={CONDITION_REGISTRY[condition]['cfg']:g}"
-            if CONDITION_REGISTRY[condition]["method"] == "full_v4"
+            f"GeneFlowV2 e{json.loads((root / f'runs/{condition}/shard_00/generation_protocol.json').read_text())['model']['epoch']} CFG={CONDITION_REGISTRY[condition]['cfg']:g}"
+            if CONDITION_REGISTRY[condition]["method"] == "full_v2"
             else CONDITION_REGISTRY[condition]["display_name"]
         )
         for condition in conditions

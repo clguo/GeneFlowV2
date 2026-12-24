@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate the completed full-sample HEST-1k GeneFlowV2 (V4 code, epoch 12) corpus.
+"""Evaluate the completed full-sample HEST-1k GeneFlowV2 (epoch 12) corpus.
 
 Copy of evaluate_geneflow_fullsamples_9metrics.py with identical metric code.
 Only the source reader differs: GeneFlowV2 images live in 20 generation shards
@@ -38,7 +38,7 @@ from tqdm import tqdm
 PROJECT = Path("/work3/chagu/extraspace/iclr2027/PerturbFlow")
 HERE = PROJECT / "eval/finaleval/hest1k"
 DATASET = PROJECT / "HEST1K/paired_377_fullsamples_v2"
-SOURCE = PROJECT / "HEST1K/geneflowv4_epoch12_full_validation_cfg2_seed1000_euler50_20shards"
+SOURCE = PROJECT / "HEST1K/geneflowv2_epoch12_full_validation_cfg2_seed1000_euler50_20shards"
 SHARD_COUNT = 20
 CHECKPOINT_SHA256 = "ec0bd421238050f72a2e8eb89d3343639a863b921fbfc3c94a2a2d8c0f1a81a4"
 OUTPUT = (
@@ -85,7 +85,7 @@ if str(NEW_RNA_CONTROL) not in sys.path:
 
 from eval import evaluate_generated_he2rna_cycle as cycle  # noqa: E402
 from eval.finaleval.c1 import finaleval_core as core  # noqa: E402
-from rectified import geneflowv4_evaluate_image_quality as image_quality  # noqa: E402
+from rectified import geneflowv2_evaluate_image_quality as image_quality  # noqa: E402
 from src.generation_evaluation import (  # noqa: E402
     finite_summary,
     frechet_distance_from_features,
@@ -934,7 +934,7 @@ def finalize(source_hashes: Mapping[str, str]) -> Mapping[str, Any]:
         "split_manifest_sha256": SPLIT_MANIFEST_SHA256,
         "split_strategy": "per-sample spatial contiguous holdout with guard band",
         "evaluation_scope": "within-slide spatial holdout; not unseen-patient or unseen-slide generalization",
-        "generator": "GeneFlowV2 (GeneFlowV4 code) checkpoint_epoch_12 EMA weights",
+        "generator": "GeneFlowV2 checkpoint_epoch_12 EMA weights",
         "guidance_scale": 2.0,
         "cfg_note": (
             "Trained with condition dropout p=0.15 and a learned null; CFG=2 is "

@@ -43,7 +43,7 @@ def load_generator(
     saved_genes = [str(value) for value in checkpoint.get("gene_names", ())]
     if saved_genes != genes:
         raise ValueError(f"{spec.key} gene order differs from its frozen P1 checkpoint")
-    if spec.loader_kind == "geneflowv4":
+    if spec.loader_kind == "geneflowv2":
         model = resolve_loader(spec)(requested, device)
     else:
         config = checkpoint.get("model_config")

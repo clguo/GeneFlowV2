@@ -6,7 +6,7 @@ PROJECT=/work3/chagu/extraspace/iclr2027/PerturbFlow
 CONTROL=$PROJECT/HEST1K/paired_377_fullsamples_v2/newrnacontrol
 RESULTS=$CONTROL/results_disease_state_epoch12_uni2h_last2_v1
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
-CONDITION=${1:?Specify geneflow_cfg1, geneflowv4_cfg1, or geneflowv4_cfg2}
+CONDITION=${1:?Specify geneflow_cfg1, geneflowv2_cfg1, or geneflowv2_cfg2}
 
 cd "$PROJECT"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONHASHSEED=0

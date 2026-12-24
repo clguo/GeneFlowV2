@@ -12,7 +12,7 @@
 set -euo pipefail
 SUITE=/work3/chagu/extraspace/iclr2027/PerturbFlow/eval/finaleval/p1/newrnacontrol
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
-CONDITIONS=(geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2)
+CONDITIONS=(geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2)
 SEEDS=(1000 2000 3000 4000 5000 6000 7000 8000)
 INDEX=$((LSB_JOBINDEX - 1))
 CONDITION=${CONDITIONS[$((INDEX / 8))]}

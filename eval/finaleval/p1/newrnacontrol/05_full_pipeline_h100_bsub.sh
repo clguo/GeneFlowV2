@@ -59,12 +59,12 @@ protocol = json.loads((run / "generation_protocol.json").read_text())
 model = protocol["model"]
 expected = (
     "57f1065036d1eb4a61ea310a578730adcaef1a9cd5e7645972a3091de241fca7"
-    if condition.startswith("geneflowv4") else
+    if condition.startswith("geneflowv2") else
     "c37d0671a01b5ae4247ef3e3340580f88027bd7bd5b4cc46d572ced5122e7ef4"
 )
 assert protocol["condition"] == condition
 assert model["checkpoint_sha256"] == expected
-if condition.startswith("geneflowv4"):
+if condition.startswith("geneflowv2"):
     assert int(model["checkpoint_epoch"]) == 21
 assert "no ROI" in protocol["saved_image_contract"]
 if study == "rna":
@@ -129,12 +129,12 @@ generate_cf() {
 verify_generator_checkpoints() {
   "$PYTHON" -B -c '
 from eval.finaleval.p1.newrnacontrol.methods import authenticate_checkpoint
-baseline = dict(authenticate_checkpoint("official_arch_v4_hparams"))
-v4 = dict(authenticate_checkpoint("full_v4"))
-assert v4["checkpoint_epoch"] == 21, v4
-assert v4["checkpoint_sha256"] == "57f1065036d1eb4a61ea310a578730adcaef1a9cd5e7645972a3091de241fca7", v4
-assert "patience15_from_best17" in v4["checkpoint_path"], v4
-print({"baseline": baseline, "geneflowv4": v4})
+baseline = dict(authenticate_checkpoint("official_arch_v2_hparams"))
+v2 = dict(authenticate_checkpoint("full_v2"))
+assert v2["checkpoint_epoch"] == 21, v2
+assert v2["checkpoint_sha256"] == "57f1065036d1eb4a61ea310a578730adcaef1a9cd5e7645972a3091de241fca7", v2
+assert "patience15_from_best17" in v2["checkpoint_path"], v2
+print({"baseline": baseline, "geneflowv2": v2})
 '
 }
 
@@ -142,7 +142,7 @@ verify_final_outputs() {
   "$PYTHON" -B -c '
 import json, pathlib
 root = pathlib.Path("/work3/chagu/extraspace/iclr2027/PerturbFlow/eval/finaleval")
-conditions = ("geneflow_cfg1", "geneflowv4_cfg1", "geneflowv4_cfg2")
+conditions = ("geneflow_cfg1", "geneflowv2_cfg1", "geneflowv2_cfg2")
 seeds = range(1000, 8001, 1000)
 for condition in conditions:
     for seed in seeds:
@@ -193,13 +193,13 @@ if [[ ! -s "$CF/results/panel/quality_reference_protocol.json" || ! -s "$CF/resu
   run_step build_cf_quality_reference "$PYTHON" -B "$CF/build_quality_reference.py"
 fi
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   for seed in 1000 2000 3000 4000 5000 6000 7000 8000; do
     run_step "rna_generate_${condition}_${seed}" generate_rna "$condition" "$seed"
   done
 done
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   for shard in {0..11}; do
     printf -v shard_name '%02d' "$shard"
     run_step "cf_generate_${condition}_${shard_name}" generate_cf "$condition" "$shard"

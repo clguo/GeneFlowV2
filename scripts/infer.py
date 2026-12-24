@@ -37,7 +37,7 @@ import torch
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from rectified import geneflowv4_evaluate_image_quality as ev  # noqa: E402
+from rectified import geneflowv2_evaluate_image_quality as ev  # noqa: E402
 from src.generation_evaluation import make_per_sample_noise  # noqa: E402
 from src.utils import parse_adata  # noqa: E402
 
@@ -116,7 +116,7 @@ def align(columns: list[str], genes: list[str], allow_missing: bool) -> tuple[li
 
 
 def xenium_expression(args, genes, ids):
-    """Expression as the paper's generation read it: rectified/geneflowv4_evaluate_image_quality.py with
+    """Expression as the paper's generation read it: rectified/geneflowv2_evaluate_image_quality.py with
     its default preprocessing (no layer, no filtering), aligned to the checkpoint's gene order."""
     expr, _ = parse_adata(
         adata=args.adata, layer=None, cell_type=None, exclude_cell_type=None, cell_type_label="cell_type",
@@ -211,11 +211,11 @@ def main() -> int:
 
     if args.model == "HEST1K":
         from HEST1K.evaluate_geneflow_fullsamples import save_png as hest_save_png
-        from HEST1K.generate_geneflowv4_full_validation_shard import generate_batch as hest_generate_batch
+        from HEST1K.generate_geneflowv2_full_validation_shard import generate_batch as hest_generate_batch
 
         torch.backends.cudnn.benchmark = False
         torch.backends.cudnn.deterministic = True
-    model = ev.load_v4_model(checkpoint, device)
+    model = ev.load_v2_model(checkpoint, device)
     if args.model == "HEST1K":
         model.requires_grad_(False)
     sampler = argparse.Namespace(
@@ -234,7 +234,7 @@ def main() -> int:
         if args.model == "HEST1K":
             generated, _ = hest_generate_batch(model, expr, mask, noise, 50, args.guidance_scale)
         else:
-            generated, _ = ev.generate_v4_batch(model, expr, mask, noise.to(device), sampler)
+            generated, _ = ev.generate_v2_batch(model, expr, mask, noise.to(device), sampler)
             generated = generated.cpu()
         for i, cell_id in enumerate(cell_ids):
             path = ev.generated_rgb_path(out, args.seed, cell_id)

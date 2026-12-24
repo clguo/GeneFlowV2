@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Train the original GeneFlow conditioning design under the V4 protocol.
+"""Train the original GeneFlow conditioning design under the GeneFlowV2 protocol.
 
 The model keeps GeneFlow's global RNA encoder + additive UNet conditioning.
 The data, guarded spatial split, common image-backbone configuration, flow path,
 optimizer, EMA, condition dropout and low-t condition-ranking protocol are
-matched to a reference GeneFlowV4 checkpoint.  This produces a strong, fair
+matched to a reference GeneFlowV2 checkpoint.  This produces a strong, fair
 architecture baseline rather than reusing a checkpoint with unknown split
 membership.
 
 Safety is intentional: outputs are accepted only below
-<v4_output_root>/fair_baselines and the script refuses to resume any checkpoint
+<v2_output_root>/fair_baselines and the script refuses to resume any checkpoint
 that is not explicitly marked as this baseline.
 """
 
@@ -34,7 +34,7 @@ from tqdm import tqdm
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rectified.geneflowv3_train import (
+from rectified.training_utils import (
     derangement_indices,
     load_image_paths,
     mse_per_sample,
@@ -44,25 +44,26 @@ from rectified.geneflowv3_train import (
     update_ema,
 )
 from src.dataset import CellImageGeneDataset
+from src.geneflowv2_model import checkpoint_method
 from src.single_model import RNAtoHnEModel
 from src.spatial_split import load_split_manifest, split_dataset_views
 from src.utils import parse_adata
 
 
 BASELINE_METHOD = "GeneFlowMatchedBaseline"
-BASELINE_ARCHITECTURE = "original_geneflow_global_conditioning_v4_matched_protocol_v1"
+BASELINE_ARCHITECTURE = "original_geneflow_global_conditioning_v2_matched_protocol_v1"
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Train a leakage-free original-GeneFlow baseline matched to V4."
+        description="Train a leakage-free original-GeneFlow baseline matched to GeneFlowV2."
     )
     parser.add_argument("--adata", required=True)
     parser.add_argument("--image_paths", required=True)
     parser.add_argument("--split_manifest", required=True)
-    parser.add_argument("--reference_v4_checkpoint", required=True)
-    parser.add_argument("--reference_v4_config", required=True)
-    parser.add_argument("--v4_output_root", required=True)
+    parser.add_argument("--reference_v2_checkpoint", required=True)
+    parser.add_argument("--reference_v2_config", required=True)
+    parser.add_argument("--v2_output_root", required=True)
     parser.add_argument("--output_dir", required=True)
 
     parser.add_argument("--layer", default=None)
@@ -138,12 +139,12 @@ def normalize_config_value(value: Any) -> Any:
     return value
 
 
-def ensure_isolated_output(output_dir: Path, v4_root: Path) -> Path:
+def ensure_isolated_output(output_dir: Path, v2_root: Path) -> Path:
     output = output_dir.resolve()
-    root = v4_root.resolve()
+    root = v2_root.resolve()
     allowed_root = (root / "fair_baselines").resolve()
     if output in {root, (root / "checkpoints").resolve(), allowed_root}:
-        raise ValueError("Baseline output must never equal the GeneFlowV4 run/checkpoint directory")
+        raise ValueError("Baseline output must never equal the GeneFlowV2 run/checkpoint directory")
     try:
         output.relative_to(allowed_root)
     except ValueError as error:
@@ -161,10 +162,10 @@ def checkpoint_marker_payload(
     return {
         "method": BASELINE_METHOD,
         "architecture": BASELINE_ARCHITECTURE,
-        "purpose": "fair baseline for GeneFlowV4; never a GeneFlowV4 checkpoint",
-        "reference_v4_checkpoint": str(Path(args.reference_v4_checkpoint).resolve()),
-        "reference_v4_config": str(Path(args.reference_v4_config).resolve()),
-        "reference_v4_architecture": reference_architecture,
+        "purpose": "fair baseline for GeneFlowV2; never a GeneFlowV2 checkpoint",
+        "reference_v2_checkpoint": str(Path(args.reference_v2_checkpoint).resolve()),
+        "reference_v2_config": str(Path(args.reference_v2_config).resolve()),
+        "reference_v2_architecture": reference_architecture,
         "split_manifest": str(Path(args.split_manifest).resolve()),
         "split_manifest_sha256": split_sha256,
     }
@@ -184,8 +185,8 @@ def prepare_output_marker(output_dir: Path, payload: Mapping[str, Any]) -> None:
         for key in (
             "method",
             "architecture",
-            "reference_v4_checkpoint",
-            "reference_v4_config",
+            "reference_v2_checkpoint",
+            "reference_v2_config",
             "split_manifest_sha256",
         ):
             if existing.get(key) != payload.get(key):
@@ -195,20 +196,20 @@ def prepare_output_marker(output_dir: Path, payload: Mapping[str, Any]) -> None:
             json.dump(dict(payload), handle, indent=2)
 
 
-def load_reference_v4(path: Path, config_path: Path) -> dict[str, Any]:
+def load_reference_v2(path: Path, config_path: Path) -> dict[str, Any]:
     checkpoint = torch.load(path, map_location="cpu", weights_only=False)
-    if not isinstance(checkpoint, dict) or checkpoint.get("method") != "GeneFlowV4":
-        raise ValueError("--reference_v4_checkpoint is not a GeneFlowV4 checkpoint")
+    if not isinstance(checkpoint, dict) or checkpoint_method(checkpoint) != "GeneFlowV2":
+        raise ValueError("--reference_v2_checkpoint is not a GeneFlowV2 checkpoint")
     required = ("model_config", "training_config", "split_manifest_sha256", "gene_names")
     missing = [key for key in required if key not in checkpoint]
     if missing:
-        raise ValueError(f"Reference V4 checkpoint lacks metadata: {missing}")
+        raise ValueError(f"Reference GeneFlowV2 checkpoint lacks metadata: {missing}")
     with config_path.open() as handle:
         run_config = json.load(handle)
     if not isinstance(run_config, dict) or not isinstance(run_config.get("args"), dict):
-        raise ValueError("--reference_v4_config is not a GeneFlowV4 run configuration")
+        raise ValueError("--reference_v2_config is not a GeneFlowV2 run configuration")
     if run_config.get("architecture") != checkpoint.get("architecture"):
-        raise ValueError("Reference V4 checkpoint and run configuration architectures differ")
+        raise ValueError("Reference GeneFlowV2 checkpoint and run configuration architectures differ")
     checkpoint_model_config = dict(checkpoint["model_config"])
     run_model_config = dict(run_config.get("model_config", {}))
     checkpoint_model_config.setdefault("routing_mode", "hard")
@@ -216,10 +217,10 @@ def load_reference_v4(path: Path, config_path: Path) -> dict[str, Any]:
     run_model_config.setdefault("routing_mode", "hard")
     run_model_config.setdefault("soft_routing_temperature", 1.0)
     if normalize_config_value(checkpoint_model_config) != normalize_config_value(run_model_config):
-        raise ValueError("Reference V4 checkpoint and run configuration model settings differ")
+        raise ValueError("Reference GeneFlowV2 checkpoint and run configuration model settings differ")
     config_split = run_config.get("split_manifest", {})
     if config_split.get("sha256") != checkpoint["split_manifest_sha256"]:
-        raise ValueError("Reference V4 checkpoint and run configuration split hashes differ")
+        raise ValueError("Reference GeneFlowV2 checkpoint and run configuration split hashes differ")
 
     metadata = {
         "architecture": checkpoint.get("architecture"),
@@ -234,7 +235,7 @@ def load_reference_v4(path: Path, config_path: Path) -> dict[str, Any]:
     return metadata
 
 
-def validate_match_to_v4(args: argparse.Namespace, reference: Mapping[str, Any]) -> None:
+def validate_match_to_v2(args: argparse.Namespace, reference: Mapping[str, Any]) -> None:
     training_keys = (
         "img_size",
         "img_channels",
@@ -276,7 +277,7 @@ def validate_match_to_v4(args: argparse.Namespace, reference: Mapping[str, Any])
         observed = normalize_config_value(getattr(args, key))
         expected = normalize_config_value(reference["run_args"][key])
         if observed != expected:
-            mismatches[f"training_config.{key}"] = {"requested": observed, "v4": expected}
+            mismatches[f"training_config.{key}"] = {"requested": observed, "v2": expected}
 
     preprocessing_keys = (
         "layer",
@@ -299,17 +300,17 @@ def validate_match_to_v4(args: argparse.Namespace, reference: Mapping[str, Any])
         observed = normalize_config_value(getattr(args, key))
         expected = normalize_config_value(reference["run_args"][key])
         if observed != expected:
-            mismatches[f"preprocessing.{key}"] = {"requested": observed, "v4": expected}
+            mismatches[f"preprocessing.{key}"] = {"requested": observed, "v2": expected}
     for key in model_keys:
         if key not in reference["model_config"]:
             continue
         observed = normalize_config_value(getattr(args, key))
         expected = normalize_config_value(reference["model_config"][key])
         if observed != expected:
-            mismatches[f"model_config.{key}"] = {"requested": observed, "v4": expected}
+            mismatches[f"model_config.{key}"] = {"requested": observed, "v2": expected}
     if mismatches:
         raise ValueError(
-            "Baseline is not matched to the reference V4 configuration: "
+            "Baseline is not matched to the reference GeneFlowV2 configuration: "
             + json.dumps(mismatches, sort_keys=True)
         )
 
@@ -534,7 +535,7 @@ def run_epoch(
                 else:
                     main_loss.backward()
 
-            # As in V4, release the main-flow graph before building the two
+            # As in GeneFlowV2, release the main-flow graph before building the two
             # ranking forwards.  This is important for 256px H100 memory use.
             ranking_loss, ranking_metrics = compute_ranking_loss(model, batch, args, device)
             if not all_finite([ranking_loss, *ranking_metrics.values()]):
@@ -617,13 +618,13 @@ def save_checkpoint(
         "gene_names": gene_names,
         "method": BASELINE_METHOD,
         "architecture": BASELINE_ARCHITECTURE,
-        "baseline_role": "original GeneFlow global conditioning under V4-matched protocol",
+        "baseline_role": "original GeneFlow global conditioning under GeneFlowV2-matched protocol",
         "split_manifest_path": str(Path(training_config["split_manifest"]).resolve()),
         "split_manifest_sha256": split_manifest["manifest_sha256"],
         "split_strategy": split_manifest["strategy"],
-        "reference_v4_checkpoint": training_config["reference_v4_checkpoint"],
-        "reference_v4_config": training_config["reference_v4_config"],
-        "reference_v4_architecture": reference["architecture"],
+        "reference_v2_checkpoint": training_config["reference_v2_checkpoint"],
+        "reference_v2_config": training_config["reference_v2_config"],
+        "reference_v2_architecture": reference["architecture"],
     }
     temporary_path = path.with_suffix(path.suffix + ".tmp")
     torch.save(payload, temporary_path)
@@ -640,9 +641,9 @@ def main() -> None:
         raise ValueError("Invalid ranking temperature/time range")
     set_seed(args.seed)
 
-    v4_root = Path(args.v4_output_root)
-    reference_path = Path(args.reference_v4_checkpoint)
-    reference_config_path = Path(args.reference_v4_config)
+    v2_root = Path(args.v2_output_root)
+    reference_path = Path(args.reference_v2_checkpoint)
+    reference_config_path = Path(args.reference_v2_config)
     split_path = Path(args.split_manifest)
     for required in (
         reference_path,
@@ -653,17 +654,17 @@ def main() -> None:
     ):
         if not required.is_file():
             raise FileNotFoundError(required)
-    output_dir = ensure_isolated_output(Path(args.output_dir), v4_root)
+    output_dir = ensure_isolated_output(Path(args.output_dir), v2_root)
     checkpoint_dir = output_dir / "checkpoints"
 
-    reference = load_reference_v4(reference_path, reference_config_path)
-    validate_match_to_v4(args, reference)
+    reference = load_reference_v2(reference_path, reference_config_path)
+    validate_match_to_v2(args, reference)
 
     expr_df, missing_gene_symbols = parse_adata(args)
     expr_df.index = expr_df.index.astype(str)
     gene_names = [str(gene) for gene in expr_df.columns]
     if gene_names != reference["gene_names"]:
-        raise ValueError("Baseline gene order differs from the reference GeneFlowV4 checkpoint")
+        raise ValueError("Baseline gene order differs from the reference GeneFlowV2 checkpoint")
     dataset = CellImageGeneDataset(
         expr_df,
         load_image_paths(args.image_paths),
@@ -680,7 +681,7 @@ def main() -> None:
     )
     split_manifest = load_split_manifest(split_path, dataset.cell_ids)
     if split_manifest["manifest_sha256"] != reference["split_manifest_sha256"]:
-        raise ValueError("Reference V4 checkpoint and requested split manifest differ")
+        raise ValueError("Reference GeneFlowV2 checkpoint and requested split manifest differ")
 
     marker_payload = checkpoint_marker_payload(
         args, split_manifest["manifest_sha256"], reference["architecture"]
@@ -767,9 +768,9 @@ def main() -> None:
         {
             "output_dir": str(output_dir),
             "split_manifest": str(split_path.resolve()),
-            "reference_v4_checkpoint": str(reference_path.resolve()),
-            "reference_v4_config": str(reference_config_path.resolve()),
-            "v4_output_root": str(v4_root.resolve()),
+            "reference_v2_checkpoint": str(reference_path.resolve()),
+            "reference_v2_config": str(reference_config_path.resolve()),
+            "v2_output_root": str(v2_root.resolve()),
         }
     )
     with (output_dir / "baseline_config.json").open("w") as handle:
@@ -777,11 +778,11 @@ def main() -> None:
             {
                 "method": BASELINE_METHOD,
                 "architecture": BASELINE_ARCHITECTURE,
-                "baseline_role": "original GeneFlow global conditioning under V4-matched protocol",
+                "baseline_role": "original GeneFlow global conditioning under GeneFlowV2-matched protocol",
                 "args": training_config,
                 "model_config": model_config,
                 "split_manifest_sha256": split_manifest["manifest_sha256"],
-                "reference_v4_architecture": reference["architecture"],
+                "reference_v2_architecture": reference["architecture"],
             },
             handle,
             indent=2,

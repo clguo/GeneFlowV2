@@ -9,6 +9,8 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable, Mapping
 
+from src.geneflowv2_model import checkpoint_method
+
 from .common import (
     C2_SPLIT_SHA256,
     DEFAULT_SPLIT,
@@ -18,11 +20,11 @@ from .common import (
 )
 
 
-GENEFLOWV4_ARCHITECTURE = (
+GENEFLOWV2_ARCHITECTURE = (
     "gene_token_transformer_expression_routed_cross_attention_condition_only_ranking"
 )
 BASELINE_ARCHITECTURE = "official_geneflow_single_global_conditioning_v1"
-BASELINE_TRAINING_VARIANT = "official_architecture_loss_v4_hyperparameters_v1"
+BASELINE_TRAINING_VARIANT = "official_architecture_loss_v2_hyperparameters_v1"
 
 
 @dataclass(frozen=True)
@@ -39,25 +41,25 @@ class MethodSpec:
 
 METHODS = (
     MethodSpec(
-        key="official_arch_v4_hparams",
-        display_name="GeneFlow (C2, V4 training setup, CFG=1)",
+        key="official_arch_v2_hparams",
+        display_name="GeneFlow (C2, GeneFlowV2 training setup, CFG=1)",
         family="official_geneflow",
-        loader_kind="official_arch_v4_hparams",
+        loader_kind="official_arch_v2_hparams",
         default_checkpoint=PROJECT_ROOT
-        / "h100_results/geneflow_official_arch_v4_hparams_c2_spatial_80_20_seed42/checkpoints/best_checkpoint.pt",
-        loader_module="eval.geneflow_official_arch_v4_hparams_evaluate_image_quality",
+        / "h100_results/geneflow_official_arch_v2_hparams_c2_spatial_80_20_seed42/checkpoints/best_checkpoint.pt",
+        loader_module="eval.geneflow_official_arch_v2_hparams_evaluate_image_quality",
         loader_callable="load_model",
         guidance_scale=1.0,
     ),
     MethodSpec(
-        key="full_v4",
-        display_name="GeneFlowV4 (C2, CFG=2)",
-        family="geneflowv4",
-        loader_kind="geneflowv4",
+        key="full_v2",
+        display_name="GeneFlowV2 (C2, CFG=2)",
+        family="geneflowv2",
+        loader_kind="geneflowv2",
         default_checkpoint=PROJECT_ROOT
-        / "h100_results/geneflowv4_c2_expression_routed_spatial_80_20_seed42_v2/checkpoints/best_checkpoint.pt",
-        loader_module="rectified.geneflowv4_evaluate_image_quality",
-        loader_callable="load_v4_model",
+        / "h100_results/geneflowv2_c2_expression_routed_spatial_80_20_seed42_v2/checkpoints/best_checkpoint.pt",
+        loader_module="rectified.geneflowv2_evaluate_image_quality",
+        loader_callable="load_v2_model",
         guidance_scale=2.0,
     ),
 )
@@ -145,7 +147,7 @@ def _validate_shared(checkpoint: Mapping[str, Any]) -> list[str]:
 
 
 def _validate_baseline(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[Path, ...]:
-    if checkpoint.get("method") != "GeneFlowOfficialArchV4Hparams":
+    if checkpoint.get("method") != "GeneFlowOfficialArchV2Hparams":
         raise ValueError("baseline checkpoint has the wrong method")
     if checkpoint.get("architecture") != BASELINE_ARCHITECTURE:
         raise ValueError("baseline checkpoint has the wrong architecture")
@@ -157,7 +159,7 @@ def _validate_baseline(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[P
     if objective.get("condition_dropout") is not False:
         raise ValueError("baseline must not claim classifier-free dropout")
     if objective.get("condition_ranking") is not False:
-        raise ValueError("baseline must not use V4 ranking")
+        raise ValueError("baseline must not use GeneFlowV2 ranking")
     config = checkpoint["model_config"]
     if tuple(config.get("channel_mult", ())) != (1, 2, 2, 2):
         raise ValueError("baseline does not use its frozen four-level UNet")
@@ -172,21 +174,21 @@ def _validate_baseline(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[P
     return training_config, marker
 
 
-def _validate_v4(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[Path, ...]:
-    if checkpoint.get("method") != "GeneFlowV4":
-        raise ValueError("V4 checkpoint has the wrong method")
-    if checkpoint.get("architecture") != GENEFLOWV4_ARCHITECTURE:
-        raise ValueError("V4 checkpoint has the wrong architecture")
+def _validate_v2(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[Path, ...]:
+    if checkpoint_method(checkpoint) != "GeneFlowV2":
+        raise ValueError("GeneFlowV2 checkpoint has the wrong method")
+    if checkpoint.get("architecture") != GENEFLOWV2_ARCHITECTURE:
+        raise ValueError("GeneFlowV2 checkpoint has the wrong architecture")
     config = checkpoint["model_config"]
     training = checkpoint.get("training_config")
     if not isinstance(training, Mapping):
-        raise ValueError("V4 checkpoint has no training_config")
+        raise ValueError("GeneFlowV2 checkpoint has no training_config")
     if config.get("routing_mode") != "hard":
-        raise ValueError("full V4 must use hard expression routing")
+        raise ValueError("full GeneFlowV2 must use hard expression routing")
     for field in ("condition_dropout_prob", "condition_ranking_weight", "selection_ranking_weight"):
         if float(training.get(field, 0.0)) <= 0.0:
-            raise ValueError(f"full V4 requires positive {field}")
-    config_path = run_root / "geneflowv4_config.json"
+            raise ValueError(f"full GeneFlowV2 requires positive {field}")
+    config_path = run_root / "geneflowv2_config.json"
     latest_path = run_root / "checkpoints/latest_checkpoint.pt"
     genes_path = run_root / "gene_names.json"
     for path in (config_path, latest_path, genes_path):
@@ -194,25 +196,25 @@ def _validate_v4(checkpoint: Mapping[str, Any], run_root: Path) -> tuple[Path, .
             raise FileNotFoundError(path)
     run_config = _read_json(config_path)
     if run_config.get("split_manifest", {}).get("sha256") != C2_SPLIT_SHA256:
-        raise ValueError("V4 run config uses another split")
+        raise ValueError("GeneFlowV2 run config uses another split")
     if _normalized(run_config.get("model_config")) != _normalized(
         checkpoint["model_config"]
     ):
-        raise ValueError("V4 run/checkpoint model_config differ")
+        raise ValueError("GeneFlowV2 run/checkpoint model_config differ")
     if _normalized(run_config.get("training_config")) != _normalized(
         checkpoint["training_config"]
     ):
-        raise ValueError("V4 run/checkpoint training_config differ")
+        raise ValueError("GeneFlowV2 run/checkpoint training_config differ")
     if run_config.get("args", {}).get("ablation_variant") not in (None, ""):
-        raise ValueError("full C2 V4 unexpectedly declares an ablation")
+        raise ValueError("full C2 GeneFlowV2 unexpectedly declares an ablation")
     latest = _torch_checkpoint(latest_path)
     if latest.get("split_manifest_sha256") != C2_SPLIT_SHA256:
-        raise ValueError("V4 latest checkpoint uses another split")
+        raise ValueError("GeneFlowV2 latest checkpoint uses another split")
     patience = int(run_config.get("args", {}).get("patience", -1))
     epochs = int(run_config.get("args", {}).get("epochs", -1))
     completed_epoch = int(latest.get("epoch", -1)) + 1
     if not (completed_epoch >= epochs > 0 or int(latest.get("patience_counter", -1)) >= patience > 0):
-        raise ValueError("V4 training is not complete")
+        raise ValueError("GeneFlowV2 training is not complete")
     return config_path, latest_path, genes_path
 
 
@@ -236,8 +238,8 @@ def authenticate_checkpoint(
     run_root = requested.parent.parent
     metadata_paths = (
         _validate_baseline(checkpoint, run_root)
-        if spec.loader_kind == "official_arch_v4_hparams"
-        else _validate_v4(checkpoint, run_root)
+        if spec.loader_kind == "official_arch_v2_hparams"
+        else _validate_v2(checkpoint, run_root)
     )
     return MappingProxyType(
         {

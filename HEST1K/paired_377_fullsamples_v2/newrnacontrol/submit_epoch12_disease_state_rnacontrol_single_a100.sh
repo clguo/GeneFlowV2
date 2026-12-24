@@ -19,7 +19,7 @@ LOGS=$PROJECT/HEST1K/paired_377_fullsamples_v2/logs
 export OMP_NUM_THREADS=2
 
 pids=()
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   bash "$CONTROL/run_epoch12_disease_state_rnacontrol.sh" "$condition" \
     > "$LOGS/hest_e12_rnactrl_all_${LSB_JOBID}_${condition}.log" 2>&1 &
   pids+=($!)

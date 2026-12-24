@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run an existing P1 generator with fixed GeneFlowV4 conditioning cached."""
+"""Run an existing P1 generator with fixed GeneFlowV2 conditioning cached."""
 
 from __future__ import annotations
 
@@ -11,17 +11,17 @@ PROJECT = Path("/work3/chagu/extraspace/iclr2027/PerturbFlow")
 if str(PROJECT) not in sys.path:
     sys.path.insert(0, str(PROJECT))
 
-from eval.finaleval.p1.cached_v4_inference import (  # noqa: E402
-    generate_cached_v4_batch,
+from eval.finaleval.p1.cached_v2_inference import (  # noqa: E402
+    generate_cached_v2_batch,
     make_cached_velocity,
-    supports_cached_v4,
+    supports_cached_v2,
 )
 
 
 def run_control(arguments: list[str]) -> None:
     from eval.finaleval.p1.newrnacontrol import generate as module
 
-    module.generate_v4_batch = generate_cached_v4_batch
+    module.generate_v2_batch = generate_cached_v2_batch
     sys.argv = [str(Path(module.__file__).resolve()), *arguments]
     module.main()
 
@@ -46,7 +46,7 @@ def run_cf(arguments: list[str]) -> None:
         return Field(model, guidance_scale)
 
     def integrate(field, state, expression, gene_mask, **kwargs):
-        if isinstance(field, Field) and supports_cached_v4(field.model):
+        if isinstance(field, Field) and supports_cached_v2(field.model):
             cached = make_cached_velocity(
                 field.model, expression, gene_mask, field.guidance_scale
             )

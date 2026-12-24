@@ -46,10 +46,10 @@ AUDIT_SEED = 261102
 SPATIAL_GRID = 4
 STEPS = 50
 
-V4_EPOCH = 12
-V4_CHECKPOINT = (
+V2_EPOCH = 12
+V2_CHECKPOINT = (
     PROJECT_ROOT
-    / "HEST1K/geneflowv4_fullsamples_training/checkpoints/checkpoint_epoch_12.pt"
+    / "HEST1K/geneflowv2_fullsamples_training/checkpoints/checkpoint_epoch_12.pt"
 )
 HE2RNA_CHECKPOINT = (
     PROJECT_ROOT
@@ -65,16 +65,16 @@ CONDITIONS: Mapping[str, Mapping[str, Any]] = {
         "display_name": "GeneFlow (CFG=1)",
         "role": "baseline",
     },
-    "geneflowv4_cfg1": {
-        "method": "full_v4",
+    "geneflowv2_cfg1": {
+        "method": "full_v2",
         "cfg": 1.0,
-        "display_name": "GeneFlowV4 epoch 12 (CFG=1)",
+        "display_name": "GeneFlowV2 epoch 12 (CFG=1)",
         "role": "same_cfg_diagnostic",
     },
-    "geneflowv4_cfg2": {
-        "method": "full_v4",
+    "geneflowv2_cfg2": {
+        "method": "full_v2",
         "cfg": 2.0,
-        "display_name": "GeneFlowV4 epoch 12 (CFG=2)",
+        "display_name": "GeneFlowV2 epoch 12 (CFG=2)",
         "role": "primary",
     },
 }

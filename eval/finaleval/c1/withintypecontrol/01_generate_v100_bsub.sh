@@ -26,7 +26,7 @@ export PYTHONHASHSEED=0
 echo "host=$(hostname) job=${LSB_JOBID:-unknown}; running all 24 tasks sequentially on one GPU"
 nvidia-smi --query-gpu=name,uuid,memory.total --format=csv,noheader
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   for generation_seed in 1000 2000 3000 4000 5000 6000 7000 8000; do
     run_dir="$EXPERIMENT_DIR/results/runs/$condition/seed_$generation_seed"
     generate_args=(

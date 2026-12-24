@@ -45,9 +45,9 @@ PAIR_METRICS = (
     "category_direction_cosine",
 )
 COMPARISONS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary_system"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance_ablation"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary_system"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance_ablation"),
 )
 
 
@@ -270,7 +270,7 @@ def main() -> None:
     (args.output_dir / "RESULTS.md").write_text("\n".join(lines))
     payload = {
         "suite": "p1_seven_category_rna_control_full_patch_v3" if FULL_PATCH_EVALUATION else "p1_seven_category_rna_control_v2",
-        "status": "baseline_complete_pending_v4" if FULL_PATCH_EVALUATION and len(CONDITIONS) == 1 else "complete",
+        "status": "baseline_complete_pending_v2" if FULL_PATCH_EVALUATION and len(CONDITIONS) == 1 else "complete",
         "categories": list(CATEGORIES),
         "conditions": list(CONDITIONS),
         "generation_seeds": list(GENERATION_SEEDS),
@@ -278,9 +278,9 @@ def main() -> None:
         "latent_seeds_are_technical_replicates": True,
         "seed_averaged_before_inference": True,
         "all_cross_method_latent_hashes_equal": True,
-        "primary_system_comparison": "geneflowv4_cfg2 minus geneflow_cfg1" if active_comparisons else None,
-        "same_cfg_diagnostic": "geneflowv4_cfg1 minus geneflow_cfg1" if active_comparisons else None,
-        "guidance_ablation": "geneflowv4_cfg2 minus geneflowv4_cfg1" if active_comparisons else None,
+        "primary_system_comparison": "geneflowv2_cfg2 minus geneflow_cfg1" if active_comparisons else None,
+        "same_cfg_diagnostic": "geneflowv2_cfg1 minus geneflow_cfg1" if active_comparisons else None,
+        "guidance_ablation": "geneflowv2_cfg2 minus geneflowv2_cfg1" if active_comparisons else None,
         "bootstrap_resamples": args.bootstrap_resamples,
         "sign_flip_resamples": args.sign_flip_resamples,
         "outputs": {},

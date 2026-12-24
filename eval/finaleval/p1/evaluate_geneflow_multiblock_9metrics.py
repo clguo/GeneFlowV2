@@ -27,11 +27,11 @@ PROJECT = Path("/work3/chagu/extraspace/iclr2027/PerturbFlow")
 HERE = PROJECT / "eval/finaleval/p1"
 SOURCE = (
     PROJECT
-    / "h100_results/geneflow_official_arch_v4_hparams_p1_multiblock_full_validation_cfg2_seed1000_euler50"
+    / "h100_results/geneflow_official_arch_v2_hparams_p1_multiblock_full_validation_cfg2_seed1000_euler50"
 )
 OUTPUT = (
     HERE
-    / "results/geneflow_official_arch_v4_hparams_multiblock"
+    / "results/geneflow_official_arch_v2_hparams_multiblock"
     / "seed_1000_euler50_cfg2_9metrics_fullpatch"
 )
 ADATA = (
@@ -64,14 +64,14 @@ P1_FINITE_PEARSON_GENES = 5_001
 P1_EVALUATION_ID = "p1_multiblock_geneflow_nine_metrics_v1_fullpatch_top5_at_32"
 
 P1_GENERATION_CONTRACTS: Mapping[str, Mapping[str, Any]] = {
-    "GeneFlowOfficialArchV4Hparams": {
+    "GeneFlowOfficialArchV2Hparams": {
         "protocol_sha256": "f0c7a65846d24c8d5eb06787ee9564e2ff0e8e175f53df9f14b128b702aa64ac",
         "protocol": {
             "evaluation_utils_version": 2,
             "evaluation": "complete re-split P1 held-out validation generation",
-            "method": "GeneFlowOfficialArchV4Hparams",
+            "method": "GeneFlowOfficialArchV2Hparams",
             "architecture": "official_geneflow_single_global_conditioning_v1",
-            "training_variant": "official_architecture_loss_v4_hyperparameters_v1",
+            "training_variant": "official_architecture_loss_v2_hyperparameters_v1",
             "checkpoint_sha256": "6beebb4d9f4bbf5da6b693ca25889b738c617fa601ef4460639aaac9d872d401",
             "split_manifest_sha256": P1_SPLIT_SHA256,
             "split_strategy": "label_stratified_multiblock_spatial_holdout_with_real_coordinate_guard_band",
@@ -90,11 +90,11 @@ P1_GENERATION_CONTRACTS: Mapping[str, Mapping[str, Any]] = {
             "guidance_scale": 2.0,
         },
     },
-    "GeneFlowV4": {
+    "GeneFlowV2": {
         "protocol_sha256": "e988d989787b1ab9da44805e35a4ad6380f2e333e4b939f7cff63cb40389e0b3",
         "protocol": {
             "evaluation_utils_version": 2,
-            "method": "GeneFlowV4",
+            "method": "GeneFlowV2",
             "checkpoint_sha256": "1a1c669caaab4c2792df36505df7f8b00b40032974e84ef38d56af93fbcad841",
             "checkpoint_epoch": 16,
             "weights": "ema_model_state_dict",
@@ -605,13 +605,13 @@ def main() -> None:
     spec = core.EvaluationSpec(
         key="geneflow_p1_multiblock",
         display_name="GeneFlow (P1 multiblock)",
-        family="GeneFlow-OfficialArch-V4Hparams",
+        family="GeneFlow-OfficialArch-V2Hparams",
         cfg=2.0,
         source_run=source,
         output_dir=output,
-        expected_source_method="GeneFlowOfficialArchV4Hparams",
+        expected_source_method="GeneFlowOfficialArchV2Hparams",
         expected_report_method=None,
-        expected_v4_variant=None,
+        expected_v2_variant=None,
     )
     core.run_final_evaluation(spec, args, Path(__file__))
 

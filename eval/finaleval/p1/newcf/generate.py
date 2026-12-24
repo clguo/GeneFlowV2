@@ -31,7 +31,7 @@ from eval.finaleval.p1.newrnacontrol.protocol import (  # noqa: E402
     sha256_file,
 )
 from eval.finaleval.p1.newrnacontrol.model_runtime import load_generator  # noqa: E402
-from rectified.compare_geneflow_v4_two_rna_counterfactual import integrate_fixed  # noqa: E402
+from rectified.compare_geneflow_v2_two_rna_counterfactual import integrate_fixed  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 

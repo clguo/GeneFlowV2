@@ -37,11 +37,11 @@ EVALUATOR_CHECKPOINT_SHA256 = (
 
 GENEFLOW_CHECKPOINT = (
     PROJECT_ROOT
-    / "h100_results/geneflow_official_arch_v4_hparams_c2_spatial_80_20_seed42/checkpoints/best_checkpoint.pt"
+    / "h100_results/geneflow_official_arch_v2_hparams_c2_spatial_80_20_seed42/checkpoints/best_checkpoint.pt"
 )
-GENEFLOWV4_CHECKPOINT = (
+GENEFLOWV2_CHECKPOINT = (
     PROJECT_ROOT
-    / "h100_results/geneflowv4_c2_expression_routed_spatial_80_20_seed42_v2/checkpoints/best_checkpoint.pt"
+    / "h100_results/geneflowv2_c2_expression_routed_spatial_80_20_seed42_v2/checkpoints/best_checkpoint.pt"
 )
 UNI2H_ROOT = PROJECT_ROOT / "pretrained/UNI2-h"
 UNI2H_WEIGHTS_SHA256 = (
@@ -65,24 +65,24 @@ SELECTION_SEED = 260914
 SPATIAL_GRID = 8
 
 # The first comparison is the deployed-system comparison.  The middle row is
-# the prespecified same-CFG diagnostic that separates V4 from CFG amplification.
+# the prespecified same-CFG diagnostic that separates GeneFlowV2 from CFG amplification.
 CONDITIONS: Mapping[str, Mapping[str, Any]] = {
     "geneflow_cfg1": {
-        "method": "official_arch_v4_hparams",
+        "method": "official_arch_v2_hparams",
         "cfg": 1.0,
         "display_name": "GeneFlow (CFG=1)",
         "role": "baseline",
     },
-    "geneflowv4_cfg1": {
-        "method": "full_v4",
+    "geneflowv2_cfg1": {
+        "method": "full_v2",
         "cfg": 1.0,
-        "display_name": "GeneFlowV4 (CFG=1)",
+        "display_name": "GeneFlowV2 (CFG=1)",
         "role": "same_cfg_diagnostic",
     },
-    "geneflowv4_cfg2": {
-        "method": "full_v4",
+    "geneflowv2_cfg2": {
+        "method": "full_v2",
         "cfg": 2.0,
-        "display_name": "GeneFlowV4 (CFG=2)",
+        "display_name": "GeneFlowV2 (CFG=2)",
         "role": "primary",
     },
 }

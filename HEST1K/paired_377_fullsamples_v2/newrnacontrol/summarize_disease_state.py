@@ -36,9 +36,9 @@ PAIR_METRICS = (
     "exact_rna_direction_cosine", "category_direction_cosine",
 )
 CONTRASTS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary system comparison"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same-guidance diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance ablation"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary system comparison"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same-guidance diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance ablation"),
 )
 
 

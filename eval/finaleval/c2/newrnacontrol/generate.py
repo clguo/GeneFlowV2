@@ -31,8 +31,8 @@ from eval.finaleval.c2.newrnacontrol.protocol import (  # noqa: E402
     sha256_file,
 )
 from eval.finaleval.c2.rna_control.model_runtime import load_generator  # noqa: E402
-from rectified.geneflowv4_evaluate_image_quality import (  # noqa: E402
-    generate_v4_batch,
+from rectified.geneflowv2_evaluate_image_quality import (  # noqa: E402
+    generate_v2_batch,
     save_rgb_png,
 )
 from src.generation_evaluation import make_per_sample_noise  # noqa: E402
@@ -195,7 +195,7 @@ def main() -> None:
             block = shared_noise[offset * rows_per_panel : (offset + 1) * rows_per_panel]
             if any(not torch.equal(block[0], block[index]) for index in range(1, rows_per_panel)):
                 raise AssertionError("six-way latent equality failed before integration")
-        generated, diagnostics = generate_v4_batch(
+        generated, diagnostics = generate_v2_batch(
             model, current_expression, gene_mask, shared_noise.to(device), solver_args
         )
         generated = generated.detach().cpu()

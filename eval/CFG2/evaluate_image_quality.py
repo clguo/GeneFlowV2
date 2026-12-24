@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authenticated seed-1000 GeneFlowV4 evaluator for this fixed CFG folder."""
+"""Authenticated seed-1000 GeneFlowV2 evaluator for this fixed CFG folder."""
 
 from __future__ import annotations
 
@@ -15,13 +15,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from eval.validate_model_checkpoint import V4_VARIANTS, file_sha256, validate_v4_ready  # noqa: E402
-from rectified import geneflowv4_evaluate_image_quality as shared  # noqa: E402
+from eval.validate_model_checkpoint import V2_VARIANTS, file_sha256, validate_v2_ready  # noqa: E402
+from rectified import geneflowv2_evaluate_image_quality as shared  # noqa: E402
 from src.generation_evaluation import canonical_payload_sha256, validate_protocol_payload  # noqa: E402
 
-EXPECTED_VARIANT = "full_v4"
+EXPECTED_VARIANT = "full_v2"
 EXPECTED_GENERATION_SEED = 1000
-SUITE_NAME = "geneflowv4_cfg_sweep_seed1000_v1"
+SUITE_NAME = "geneflowv2_cfg_sweep_seed1000_v1"
 
 
 def cfg_number() -> int:
@@ -36,7 +36,7 @@ def cfg_number() -> int:
 
 def extract_suite_arguments(argv: list[str]) -> tuple[str, list[str]]:
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--expected_variant", choices=V4_VARIANTS, required=True)
+    parser.add_argument("--expected_variant", choices=V2_VARIANTS, required=True)
     known, remaining = parser.parse_known_args(argv[1:])
     return str(known.expected_variant), [argv[0], *remaining]
 
@@ -88,7 +88,7 @@ def main() -> None:
     runner_path = CFG_DIR / "run_stage.sh"
 
     def prepare_with_sweep_provenance(args: argparse.Namespace, device: Any):
-        ready = validate_v4_ready(args.model_path, args.split_manifest, EXPECTED_VARIANT)
+        ready = validate_v2_ready(args.model_path, args.split_manifest, EXPECTED_VARIANT)
         ready_metadata.update(ready)
         dataset, split, protocol = original_prepare(args, device)
         if protocol.get("checkpoint_sha256") != ready["best_checkpoint_sha256"]:
@@ -107,7 +107,7 @@ def main() -> None:
             "runner_sha256": file_sha256(runner_path),
         }
         protocol["report_method"] = ready["report_method"]
-        protocol["v4_variant"] = ready["expected_variant"]
+        protocol["v2_variant"] = ready["expected_variant"]
         protocol["completed_training_epoch"] = ready["completed_epoch"]
         protocol["latest_checkpoint_path"] = ready["latest_checkpoint_path"]
         protocol["latest_checkpoint_sha256"] = ready["latest_checkpoint_sha256"]
@@ -138,7 +138,7 @@ def main() -> None:
                 "primary_paper_operating_point": False,
             }
             summary["generator"] = {
-                "family": "GeneFlowV4",
+                "family": "GeneFlowV2",
                 "variant": ready_metadata["expected_variant"],
                 "routing_mode": ready_metadata["variant_contract"]["routing_mode"],
                 "condition_ranking_weight": ready_metadata["variant_contract"][

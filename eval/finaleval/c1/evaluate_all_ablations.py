@@ -64,55 +64,55 @@ class AblationSpec:
     source_run: Path
     legacy_metrics: Path
     expected_report_method: str
-    expected_v4_variant: str
+    expected_v2_variant: str
 
 
 PATH_CORPORA = EVAL_ROOT / "results/c1_guarded_path_ablation_imgq_seed1000_v1/corpora"
 ABLATIONS = {
     "spatial_only": AblationSpec(
         key="spatial_only",
-        display_name="GeneFlowV4-SpatialOnly",
-        family="GeneFlowV4-PathAblation",
+        display_name="GeneFlowV2-SpatialOnly",
+        family="GeneFlowV2-PathAblation",
         source_run=PATH_CORPORA / "spatial_only/seed_1000_dopri5_cfg2",
         legacy_metrics=HERE / "spatial_only",
-        expected_report_method="GeneFlowV4-SpatialOnly",
-        expected_v4_variant="spatial_only",
+        expected_report_method="GeneFlowV2-SpatialOnly",
+        expected_v2_variant="spatial_only",
     ),
     "global_only": AblationSpec(
         key="global_only",
-        display_name="GeneFlowV4-GlobalOnly",
-        family="GeneFlowV4-PathAblation",
+        display_name="GeneFlowV2-GlobalOnly",
+        family="GeneFlowV2-PathAblation",
         source_run=PATH_CORPORA / "global_only/seed_1000_dopri5_cfg2",
         legacy_metrics=HERE / "global_only",
-        expected_report_method="GeneFlowV4-GlobalOnly",
-        expected_v4_variant="global_only",
+        expected_report_method="GeneFlowV2-GlobalOnly",
+        expected_v2_variant="global_only",
     ),
     "no_cell_token": AblationSpec(
         key="no_cell_token",
-        display_name="GeneFlowV4-NoCellToken",
-        family="GeneFlowV4-PathAblation",
+        display_name="GeneFlowV2-NoCellToken",
+        family="GeneFlowV2-PathAblation",
         source_run=PATH_CORPORA / "no_cell_token/seed_1000_dopri5_cfg2",
         legacy_metrics=HERE / "no_cell_token",
-        expected_report_method="GeneFlowV4-NoCellToken",
-        expected_v4_variant="no_cell_token",
+        expected_report_method="GeneFlowV2-NoCellToken",
+        expected_v2_variant="no_cell_token",
     ),
     "all_observed": AblationSpec(
         key="all_observed",
-        display_name="GeneFlowV4-AllObserved",
-        family="GeneFlowV4-RoutingAblation",
+        display_name="GeneFlowV2-AllObserved",
+        family="GeneFlowV2-RoutingAblation",
         source_run=HERE / "cfg2_generation/all_observed/seed_1000_dopri5_cfg2",
         legacy_metrics=HERE / "cfg2_generation/all_observed/nine_metrics",
-        expected_report_method="GeneFlowV4-AllObserved",
-        expected_v4_variant="all_observed",
+        expected_report_method="GeneFlowV2-AllObserved",
+        expected_v2_variant="all_observed",
     ),
     "no_ranking": AblationSpec(
         key="no_ranking",
-        display_name="GeneFlowV4-NoRanking",
-        family="GeneFlowV4-RoutingAblation",
+        display_name="GeneFlowV2-NoRanking",
+        family="GeneFlowV2-RoutingAblation",
         source_run=HERE / "cfg2_generation/no_ranking/seed_1000_dopri5_cfg2",
         legacy_metrics=HERE / "cfg2_generation/no_ranking/nine_metrics",
-        expected_report_method="GeneFlowV4-NoRanking",
-        expected_v4_variant="no_ranking",
+        expected_report_method="GeneFlowV2-NoRanking",
+        expected_v2_variant="no_ranking",
     ),
 }
 ALIASES = {
@@ -175,15 +175,15 @@ def make_evaluation_spec(
     ablation: AblationSpec, output_root: Path
 ) -> core.EvaluationSpec:
     return core.EvaluationSpec(
-        key=f"geneflowv4_{ablation.key}",
+        key=f"geneflowv2_{ablation.key}",
         display_name=ablation.display_name,
         family=ablation.family,
         cfg=2.0,
         source_run=ablation.source_run.resolve(),
         output_dir=(output_root / ablation.key).resolve(),
-        expected_source_method="GeneFlowV4",
+        expected_source_method="GeneFlowV2",
         expected_report_method=ablation.expected_report_method,
-        expected_v4_variant=ablation.expected_v4_variant,
+        expected_v2_variant=ablation.expected_v2_variant,
     )
 
 
@@ -209,7 +209,7 @@ def validate_completed_result(root: Path, expected_key: str) -> Mapping[str, Any
         raise ValueError(f"Incomplete evaluation: {root}")
     if completion.get("evaluation") != C1_EVALUATION_ID:
         raise ValueError(f"Wrong evaluation version: {root}")
-    if completion.get("method") != f"geneflowv4_{expected_key}":
+    if completion.get("method") != f"geneflowv2_{expected_key}":
         raise ValueError(f"Wrong method marker: {root}")
     if int(completion.get("sample_count", -1)) != C1_CELL_COUNT:
         raise ValueError(f"Wrong sample count: {root}")

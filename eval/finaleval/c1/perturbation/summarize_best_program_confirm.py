@@ -381,7 +381,7 @@ def main() -> None:
     claim_gate = {
         "suite": "c1_myeloid_to_epithelial_program_confirmatory_v1",
         "paper_model_name": "GeneFlowV2",
-        "implementation_model_name": "GeneFlowV4",
+        "implementation_model_name": "GeneFlowV2",
         "claim": "GeneFlowV2 converts a graded epithelial marker program in myeloid-source RNA into a target-directed image response stronger than an equal-norm neutral-gene control.",
         "pass": bool(
             float(primary["paired_bootstrap_ci95_low"]) > 0

@@ -15,18 +15,20 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Callable
 
+from src.geneflowv2_model import checkpoint_method
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SPLIT_MANIFEST = PROJECT_ROOT / "h100_results/splits/c1_spatial_80_20_seed42.json"
 C1_SPLIT_SHA256 = "408703b437c75d504f9d5c50702c9f8240ebe02906e19a05715531a7545e4d20"
-GENEFLOWV4_ARCHITECTURE = (
+GENEFLOWV2_ARCHITECTURE = (
     "gene_token_transformer_expression_routed_cross_attention_condition_only_ranking"
 )
 OFFICIAL_TRAINING_VARIANT = "official_training_with_guarded_spatial_split"
-OFFICIAL_ARCH_V4_HPARAMS_METHOD = "GeneFlowOfficialArchV4Hparams"
-OFFICIAL_ARCH_V4_HPARAMS_ARCHITECTURE = "official_geneflow_single_global_conditioning_v1"
-OFFICIAL_ARCH_V4_HPARAMS_TRAINING_VARIANT = (
-    "official_architecture_loss_v4_hyperparameters_v1"
+OFFICIAL_ARCH_V2_HPARAMS_METHOD = "GeneFlowOfficialArchV2Hparams"
+OFFICIAL_ARCH_V2_HPARAMS_ARCHITECTURE = "official_geneflow_single_global_conditioning_v1"
+OFFICIAL_ARCH_V2_HPARAMS_TRAINING_VARIANT = (
+    "official_architecture_loss_v2_hyperparameters_v1"
 )
 
 
@@ -43,24 +45,24 @@ class MethodSpec:
     loader_callable: str
     state_dict_key: str
     guidance_scale: float = 1.0
-    v4_variant: str | None = None
+    v2_variant: str | None = None
     provenance_files: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.key or not self.display_name:
             raise ValueError("Method key and display name must be non-empty")
-        if self.family not in {"official_geneflow", "geneflowv4"}:
+        if self.family not in {"official_geneflow", "geneflowv2"}:
             raise ValueError(f"Unsupported model family: {self.family}")
         if self.loader_kind not in {
             "official_reproduction",
-            "official_arch_v4_hparams",
-            "geneflowv4",
+            "official_arch_v2_hparams",
+            "geneflowv2",
         }:
             raise ValueError(f"Unsupported loader kind: {self.loader_kind}")
         if self.guidance_scale != 1.0:
             raise ValueError("RNA-control v1 freezes guidance_scale at 1.0")
-        if (self.loader_kind == "geneflowv4") != (self.v4_variant is not None):
-            raise ValueError("Exactly GeneFlowV4 methods must declare v4_variant")
+        if (self.loader_kind == "geneflowv2") != (self.v2_variant is not None):
+            raise ValueError("Exactly GeneFlowV2 methods must declare v2_variant")
 
 
 METHODS: tuple[MethodSpec, ...] = (
@@ -79,15 +81,15 @@ METHODS: tuple[MethodSpec, ...] = (
         provenance_files=("training_config.json",),
     ),
     MethodSpec(
-        key="official_arch_v4_hparams",
-        display_name="Official architecture + V4 hyperparameters",
+        key="official_arch_v2_hparams",
+        display_name="Official architecture + GeneFlowV2 hyperparameters",
         family="official_geneflow",
-        loader_kind="official_arch_v4_hparams",
+        loader_kind="official_arch_v2_hparams",
         default_checkpoint=PROJECT_ROOT / (
-            "h100_results/geneflow_official_arch_v4_hparams_spatial_80_20_seed42/"
+            "h100_results/geneflow_official_arch_v2_hparams_spatial_80_20_seed42/"
             "checkpoints/best_checkpoint.pt"
         ),
-        loader_module="eval.geneflow_official_arch_v4_hparams_evaluate_image_quality",
+        loader_module="eval.geneflow_official_arch_v2_hparams_evaluate_image_quality",
         loader_callable="load_model",
         state_dict_key="ema_model_state_dict",
         provenance_files=("training_config.json", "BASELINE_RUN.json"),
@@ -95,47 +97,47 @@ METHODS: tuple[MethodSpec, ...] = (
     MethodSpec(
         key="all_observed",
         display_name="All-observed",
-        family="geneflowv4",
-        loader_kind="geneflowv4",
+        family="geneflowv2",
+        loader_kind="geneflowv2",
         default_checkpoint=PROJECT_ROOT / (
-            "h100_results/geneflowv4_all_observed_spatial_80_20_seed42/"
+            "h100_results/geneflowv2_all_observed_spatial_80_20_seed42/"
             "checkpoints/best_checkpoint.pt"
         ),
-        loader_module="rectified.geneflowv4_evaluate_image_quality",
-        loader_callable="load_v4_model",
+        loader_module="rectified.geneflowv2_evaluate_image_quality",
+        loader_callable="load_v2_model",
         state_dict_key="ema_model_state_dict",
-        v4_variant="all_observed",
-        provenance_files=("geneflowv4_config.json", "checkpoints/latest_checkpoint.pt"),
+        v2_variant="all_observed",
+        provenance_files=("geneflowv2_config.json", "checkpoints/latest_checkpoint.pt"),
     ),
     MethodSpec(
         key="no_ranking",
         display_name="No-ranking",
-        family="geneflowv4",
-        loader_kind="geneflowv4",
+        family="geneflowv2",
+        loader_kind="geneflowv2",
         default_checkpoint=PROJECT_ROOT / (
-            "h100_results/geneflowv4_expression_routed_no_ranking_spatial_80_20_seed42/"
+            "h100_results/geneflowv2_expression_routed_no_ranking_spatial_80_20_seed42/"
             "checkpoints/best_checkpoint.pt"
         ),
-        loader_module="rectified.geneflowv4_evaluate_image_quality",
-        loader_callable="load_v4_model",
+        loader_module="rectified.geneflowv2_evaluate_image_quality",
+        loader_callable="load_v2_model",
         state_dict_key="ema_model_state_dict",
-        v4_variant="no_ranking",
-        provenance_files=("geneflowv4_config.json", "checkpoints/latest_checkpoint.pt"),
+        v2_variant="no_ranking",
+        provenance_files=("geneflowv2_config.json", "checkpoints/latest_checkpoint.pt"),
     ),
     MethodSpec(
-        key="full_v4",
-        display_name="Full V4",
-        family="geneflowv4",
-        loader_kind="geneflowv4",
+        key="full_v2",
+        display_name="Full GeneFlowV2",
+        family="geneflowv2",
+        loader_kind="geneflowv2",
         default_checkpoint=PROJECT_ROOT / (
-            "h100_results/geneflowv4_expression_routed_spatial_80_20/"
+            "h100_results/geneflowv2_expression_routed_spatial_80_20/"
             "checkpoints/best_checkpoint.pt"
         ),
-        loader_module="rectified.geneflowv4_evaluate_image_quality",
-        loader_callable="load_v4_model",
+        loader_module="rectified.geneflowv2_evaluate_image_quality",
+        loader_callable="load_v2_model",
         state_dict_key="ema_model_state_dict",
-        v4_variant="full_v4",
-        provenance_files=("geneflowv4_config.json", "checkpoints/latest_checkpoint.pt"),
+        v2_variant="full_v2",
+        provenance_files=("geneflowv2_config.json", "checkpoints/latest_checkpoint.pt"),
     ),
 )
 
@@ -235,7 +237,7 @@ def _state_keys(checkpoint: Mapping[str, Any], key: str, context: str) -> set[st
     return keys
 
 
-def _v4_contract(
+def _v2_contract(
     spec: MethodSpec,
     model_config: Mapping[str, Any],
     training_config: Mapping[str, Any],
@@ -250,28 +252,28 @@ def _v4_contract(
         training_config.get("selection_ranking_weight"),
         "training_config.selection_ranking_weight",
     )
-    if spec.v4_variant == "full_v4":
+    if spec.v2_variant == "full_v2":
         if routing != "hard" or condition <= 0.0 or selection <= 0.0:
-            raise ValueError("Full V4 requires hard routing and positive ranking weights")
-    elif spec.v4_variant == "all_observed":
+            raise ValueError("Full GeneFlowV2 requires hard routing and positive ranking weights")
+    elif spec.v2_variant == "all_observed":
         if routing != "all_observed" or condition <= 0.0 or selection <= 0.0:
             raise ValueError("All-observed requires all_observed routing and positive ranking weights")
-    elif spec.v4_variant == "no_ranking":
+    elif spec.v2_variant == "no_ranking":
         if routing != "hard" or condition != 0.0 or selection != 0.0:
             raise ValueError("No-ranking requires hard routing and zero ranking weights")
     else:
-        raise ValueError(f"Unsupported V4 variant: {spec.v4_variant}")
+        raise ValueError(f"Unsupported GeneFlowV2 variant: {spec.v2_variant}")
     if config_args is None:
         return
     recorded = config_args.get("ablation_variant")
-    reference = config_args.get("reference_v4_config")
-    if spec.v4_variant == "full_v4":
+    reference = config_args.get("reference_v2_config")
+    if spec.v2_variant == "full_v2":
         if recorded not in (None, "") or reference not in (None, ""):
-            raise ValueError("Full V4 metadata unexpectedly declares an ablation")
+            raise ValueError("Full GeneFlowV2 metadata unexpectedly declares an ablation")
     else:
-        _equal(recorded, spec.v4_variant, "args.ablation_variant")
+        _equal(recorded, spec.v2_variant, "args.ablation_variant")
         if not str(reference or ""):
-            raise ValueError(f"{spec.v4_variant} metadata has no Full-V4 reference")
+            raise ValueError(f"{spec.v2_variant} metadata has no Full GeneFlowV2 reference")
 
 
 def _official_checkpoint(checkpoint: Mapping[str, Any]) -> None:
@@ -290,15 +292,15 @@ def _official_checkpoint(checkpoint: Mapping[str, Any]) -> None:
 
 
 def _official_arch_checkpoint(checkpoint: Mapping[str, Any]) -> None:
-    _equal(checkpoint.get("method"), OFFICIAL_ARCH_V4_HPARAMS_METHOD, "official-arch method")
+    _equal(checkpoint.get("method"), OFFICIAL_ARCH_V2_HPARAMS_METHOD, "official-arch method")
     _equal(
         checkpoint.get("architecture"),
-        OFFICIAL_ARCH_V4_HPARAMS_ARCHITECTURE,
+        OFFICIAL_ARCH_V2_HPARAMS_ARCHITECTURE,
         "official-arch architecture",
     )
     _equal(
         checkpoint.get("training_variant"),
-        OFFICIAL_ARCH_V4_HPARAMS_TRAINING_VARIANT,
+        OFFICIAL_ARCH_V2_HPARAMS_TRAINING_VARIANT,
         "official-arch training_variant",
     )
     _state_keys(checkpoint, "ema_model_state_dict", "official-arch checkpoint")
@@ -321,24 +323,24 @@ def _official_arch_checkpoint(checkpoint: Mapping[str, Any]) -> None:
     _close(validation.get("loss"), checkpoint.get("best_val_loss"), "official-arch best loss")
 
 
-def _v4_checkpoint(spec: MethodSpec, checkpoint: Mapping[str, Any]) -> None:
-    _equal(checkpoint.get("method"), "GeneFlowV4", "V4 method")
-    _equal(checkpoint.get("architecture"), GENEFLOWV4_ARCHITECTURE, "V4 architecture")
-    _state_keys(checkpoint, "ema_model_state_dict", "V4 checkpoint")
+def _v2_checkpoint(spec: MethodSpec, checkpoint: Mapping[str, Any]) -> None:
+    _equal(checkpoint_method(checkpoint), "GeneFlowV2", "GeneFlowV2 method")
+    _equal(checkpoint.get("architecture"), GENEFLOWV2_ARCHITECTURE, "GeneFlowV2 architecture")
+    _state_keys(checkpoint, "ema_model_state_dict", "GeneFlowV2 checkpoint")
     if isinstance(checkpoint.get("epoch"), bool) or not isinstance(checkpoint.get("epoch"), int):
-        raise TypeError("V4 checkpoint epoch must be an integer")
-    model_config = _mapping(checkpoint.get("model_config"), "V4 model_config")
-    training_config = _mapping(checkpoint.get("training_config"), "V4 training_config")
-    _sequence(checkpoint.get("gene_names"), "V4 gene_names")
-    _sha256(checkpoint.get("split_manifest_sha256"), "V4 split_manifest_sha256")
-    _number(checkpoint.get("best_selection_score"), "V4 best_selection_score")
-    _v4_contract(spec, model_config, training_config)
+        raise TypeError("GeneFlowV2 checkpoint epoch must be an integer")
+    model_config = _mapping(checkpoint.get("model_config"), "GeneFlowV2 model_config")
+    training_config = _mapping(checkpoint.get("training_config"), "GeneFlowV2 training_config")
+    _sequence(checkpoint.get("gene_names"), "GeneFlowV2 gene_names")
+    _sha256(checkpoint.get("split_manifest_sha256"), "GeneFlowV2 split_manifest_sha256")
+    _number(checkpoint.get("best_selection_score"), "GeneFlowV2 best_selection_score")
+    _v2_contract(spec, model_config, training_config)
 
 
 def validate_checkpoint_identity(
     method: str | MethodSpec, checkpoint: Mapping[str, Any]
 ) -> MethodSpec:
-    """Reject checkpoints belonging to another family or V4 ablation.
+    """Reject checkpoints belonging to another family or GeneFlowV2 ablation.
 
     State dictionaries are checked by key layout without importing torch. The
     established loader still performs strict tensor-shape loading afterwards.
@@ -348,10 +350,10 @@ def validate_checkpoint_identity(
     payload = _mapping(checkpoint, f"{spec.key} checkpoint")
     if spec.loader_kind == "official_reproduction":
         _official_checkpoint(payload)
-    elif spec.loader_kind == "official_arch_v4_hparams":
+    elif spec.loader_kind == "official_arch_v2_hparams":
         _official_arch_checkpoint(payload)
     else:
-        _v4_checkpoint(spec, payload)
+        _v2_checkpoint(spec, payload)
     return spec
 
 
@@ -366,15 +368,15 @@ def _metadata_split_hash(spec: MethodSpec, metadata: Mapping[str, Any]) -> str:
         )
         _equal(split.get("split_overlap_audit"), 0, "official metadata overlap audit")
         return _sha256(split.get("split_manifest_sha256"), "official metadata split SHA256")
-    if spec.loader_kind == "official_arch_v4_hparams":
+    if spec.loader_kind == "official_arch_v2_hparams":
         return _sha256(metadata.get("split_manifest_sha256"), "official-arch metadata split SHA256")
-    split = _mapping(metadata.get("split_manifest"), "V4 metadata split_manifest")
+    split = _mapping(metadata.get("split_manifest"), "GeneFlowV2 metadata split_manifest")
     _equal(
         split.get("strategy"),
         "spatial_contiguous_holdout_with_guard_band",
-        "V4 metadata split strategy",
+        "GeneFlowV2 metadata split strategy",
     )
-    return _sha256(split.get("sha256"), "V4 metadata split SHA256")
+    return _sha256(split.get("sha256"), "GeneFlowV2 metadata split SHA256")
 
 
 def validate_metadata_identity(
@@ -396,16 +398,16 @@ def validate_metadata_identity(
         )
         arguments = _mapping(payload.get("arguments"), "official metadata arguments")
         _equal(arguments.get("model_type"), "single", "official metadata model_type")
-    elif spec.loader_kind == "official_arch_v4_hparams":
-        _equal(payload.get("method"), OFFICIAL_ARCH_V4_HPARAMS_METHOD, "official-arch metadata method")
+    elif spec.loader_kind == "official_arch_v2_hparams":
+        _equal(payload.get("method"), OFFICIAL_ARCH_V2_HPARAMS_METHOD, "official-arch metadata method")
         _equal(
             payload.get("architecture"),
-            OFFICIAL_ARCH_V4_HPARAMS_ARCHITECTURE,
+            OFFICIAL_ARCH_V2_HPARAMS_ARCHITECTURE,
             "official-arch metadata architecture",
         )
         _equal(
             payload.get("training_variant"),
-            OFFICIAL_ARCH_V4_HPARAMS_TRAINING_VARIANT,
+            OFFICIAL_ARCH_V2_HPARAMS_TRAINING_VARIANT,
             "official-arch metadata training_variant",
         )
         if "model_config" in payload:
@@ -414,13 +416,13 @@ def validate_metadata_identity(
                 raise ValueError("Official-arch metadata must use the four-level UNet")
             _close(config.get("dropout"), 0.1, "official-arch metadata dropout")
     else:
-        _equal(payload.get("architecture"), GENEFLOWV4_ARCHITECTURE, "V4 metadata architecture")
-        arguments = _mapping(payload.get("args"), "V4 metadata args")
-        _equal(arguments.get("epochs"), 50, "V4 metadata epochs")
-        _equal(arguments.get("patience"), 15, "V4 metadata patience")
-        model_config = _mapping(payload.get("model_config"), "V4 metadata model_config")
-        training_config = _mapping(payload.get("training_config"), "V4 metadata training_config")
-        _v4_contract(spec, model_config, training_config, arguments)
+        _equal(payload.get("architecture"), GENEFLOWV2_ARCHITECTURE, "GeneFlowV2 metadata architecture")
+        arguments = _mapping(payload.get("args"), "GeneFlowV2 metadata args")
+        _equal(arguments.get("epochs"), 50, "GeneFlowV2 metadata epochs")
+        _equal(arguments.get("patience"), 15, "GeneFlowV2 metadata patience")
+        model_config = _mapping(payload.get("model_config"), "GeneFlowV2 metadata model_config")
+        training_config = _mapping(payload.get("training_config"), "GeneFlowV2 metadata training_config")
+        _v2_contract(spec, model_config, training_config, arguments)
 
     split_hash = _metadata_split_hash(spec, payload)
     if split_hash != C1_SPLIT_SHA256:
@@ -433,13 +435,13 @@ def validate_metadata_identity(
         )
         if checkpoint_hash != split_hash:
             raise ValueError(f"{spec.key} checkpoint and metadata use different splits")
-        if spec.loader_kind == "official_arch_v4_hparams" and "model_config" in payload:
+        if spec.loader_kind == "official_arch_v2_hparams" and "model_config" in payload:
             if _normalized(payload["model_config"]) != _normalized(checkpoint["model_config"]):
                 raise ValueError("Official-arch checkpoint and metadata model_config differ")
-        if spec.loader_kind == "geneflowv4":
+        if spec.loader_kind == "geneflowv2":
             for field in ("model_config", "training_config"):
                 if _normalized(payload[field]) != _normalized(checkpoint[field]):
-                    raise ValueError(f"V4 checkpoint and metadata {field} differ")
+                    raise ValueError(f"GeneFlowV2 checkpoint and metadata {field} differ")
     return spec
 
 
@@ -504,7 +506,7 @@ def authenticate_checkpoint(
             "metadata_paths": (str(Path(metadata_path).resolve()),),
             "split_manifest_sha256": checkpoint["split_manifest_sha256"],
         }
-    elif spec.loader_kind == "official_arch_v4_hparams":
+    elif spec.loader_kind == "official_arch_v2_hparams":
         module = importlib.import_module(spec.loader_module)
         checkpoint, _ = module.checkpoint_payload(path)
         config_path, config, marker_path, marker = module.read_provenance(path)
@@ -520,20 +522,20 @@ def authenticate_checkpoint(
         }
     else:
         validator = importlib.import_module("eval.validate_model_checkpoint")
-        authenticated = validator.validate_v4_ready(
-            path, Path(split_manifest_path).resolve(), spec.v4_variant
+        authenticated = validator.validate_v2_ready(
+            path, Path(split_manifest_path).resolve(), spec.v2_variant
         )
-        if authenticated.get("expected_variant") != spec.v4_variant:
-            raise ValueError("Authoritative V4 validator returned the wrong variant")
+        if authenticated.get("expected_variant") != spec.v2_variant:
+            raise ValueError("Authoritative GeneFlowV2 validator returned the wrong variant")
         authenticated_path = Path(
             str(authenticated.get("best_checkpoint_path", ""))
         ).resolve()
         if authenticated_path != path:
             raise ValueError(
-                "Authoritative V4 validator authenticated another checkpoint"
+                "Authoritative GeneFlowV2 validator authenticated another checkpoint"
             )
         # All loader kinds expose one normalized key to model_runtime. The
-        # authoritative V4 validator historically called this field
+        # authoritative GeneFlowV2 validator historically called this field
         # ``best_checkpoint_path``; retain that provenance field as well.
         result = {
             "method_key": spec.key,
@@ -546,7 +548,7 @@ def authenticate_checkpoint(
 __all__ = [
     "C1_SPLIT_SHA256",
     "DEFAULT_SPLIT_MANIFEST",
-    "GENEFLOWV4_ARCHITECTURE",
+    "GENEFLOWV2_ARCHITECTURE",
     "METHODS",
     "METHOD_BY_KEY",
     "METHOD_ORDER",

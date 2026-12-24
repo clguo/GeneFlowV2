@@ -41,9 +41,9 @@ PAIR_METRICS = (
     "predicted_rna_change_l2",
 )
 COMPARISONS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary_system"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance_amplification"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary_system"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance_amplification"),
 )
 
 
@@ -396,8 +396,8 @@ def main() -> None:
             > -COARSE_RETENTION_NONINFERIORITY_MARGIN
         )
     target_permutation_gate = bool(
-        permutation_gate_by_condition["geneflowv4_cfg1"]
-        and permutation_gate_by_condition["geneflowv4_cfg2"]
+        permutation_gate_by_condition["geneflowv2_cfg1"]
+        and permutation_gate_by_condition["geneflowv2_cfg2"]
     )
     coarse_category_escape_gate = bool(
         coarse_gate_by_role["primary_system"]
@@ -405,8 +405,8 @@ def main() -> None:
     )
     claim_gate = {
         "real_image_evaluator_gate": audit_gate,
-        "geneflowv4_cfg2_stronger_than_geneflow": gate_by_role["primary_system"],
-        "geneflowv4_cfg1_stronger_than_geneflow": gate_by_role["same_cfg_diagnostic"],
+        "geneflowv2_cfg2_stronger_than_geneflow": gate_by_role["primary_system"],
+        "geneflowv2_cfg1_stronger_than_geneflow": gate_by_role["same_cfg_diagnostic"],
         "target_permutation_gate": target_permutation_gate,
         "coarse_category_escape_gate": coarse_category_escape_gate,
         "all_claim_gates_pass": bool(
@@ -433,7 +433,7 @@ def main() -> None:
     for category in CATEGORIES:
         candidates = sorted(
             seed_averaged[
-                (seed_averaged.source == "geneflowv4_cfg2")
+                (seed_averaged.source == "geneflowv2_cfg2")
                 & (seed_averaged.cell_type == category)
             ].pair_id.unique(),
             key=lambda pair_id: stable_priority(260923, "qualitative-random", category, pair_id),
@@ -443,12 +443,12 @@ def main() -> None:
         generation_images.pair_id.isin(random_pairs)
     ].copy()
     random_qualitative.insert(0, "selection", "stable_hash_random_before_metrics")
-    v4_pairs = seed_averaged[seed_averaged.source == "geneflowv4_cfg2"].sort_values(
+    v2_pairs = seed_averaged[seed_averaged.source == "geneflowv2_cfg2"].sort_values(
         "exact_profile_swap_margin", ascending=True
     )
-    failure_pair_ids = v4_pairs.head(max(1, int(np.ceil(0.10 * len(v4_pairs))))).pair_id
+    failure_pair_ids = v2_pairs.head(max(1, int(np.ceil(0.10 * len(v2_pairs))))).pair_id
     failure_cases = generation_images[generation_images.pair_id.isin(failure_pair_ids)].copy()
-    failure_cases.insert(0, "selection", "bottom_decile_v4_cfg2_primary_metric")
+    failure_cases.insert(0, "selection", "bottom_decile_v2_cfg2_primary_metric")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     audit.to_csv(args.output_dir / "real_audit_pairs.csv", index=False)

@@ -1,4 +1,4 @@
-"""Dependency-light primitives for V4 manifold counterfactual evaluation."""
+"""Dependency-light primitives for GeneFlowV2 manifold counterfactual evaluation."""
 
 from __future__ import annotations
 

@@ -28,7 +28,7 @@ then
   exit 1
 fi
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   for generation_seed in 1000 2000 3000 4000 5000 6000 7000 8000; do
     echo "starting condition=$condition seed=$generation_seed"
     "$PYTHON" -B "$EXPERIMENT_DIR/evaluate.py" \

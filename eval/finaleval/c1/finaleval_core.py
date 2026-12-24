@@ -4,7 +4,7 @@
 This module never generates images.  It authenticates an existing full C1
 seed-1000 corpus and recomputes the nine metrics used by the final table.
 Method-specific entry points live in ``evaluate_geneflow.py`` and
-``evaluate_geneflowv4.py``.
+``evaluate_geneflowv2.py``.
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ from eval.five_model_suite import (  # noqa: E402
     cell_id_sha256,
     file_sha256,
 )
-from rectified import geneflowv4_evaluate_image_quality as image_quality  # noqa: E402
+from rectified import geneflowv2_evaluate_image_quality as image_quality  # noqa: E402
 from src.generation_evaluation import (  # noqa: E402
     finite_summary,
     frechet_distance_from_features,
@@ -90,7 +90,7 @@ class EvaluationSpec:
     output_dir: Path
     expected_source_method: str
     expected_report_method: str | None
-    expected_v4_variant: str | None
+    expected_v2_variant: str | None
 
 
 @dataclass(frozen=True)
@@ -301,9 +301,9 @@ def authenticate_generation_corpus(
             f"observed {protocol.get('method')}"
         )
     if spec.expected_report_method is not None and protocol.get("report_method") != spec.expected_report_method:
-        raise ValueError("Source run has the wrong GeneFlowV4 report_method")
-    if spec.expected_v4_variant is not None and protocol.get("v4_variant") != spec.expected_v4_variant:
-        raise ValueError("Source run is not the full GeneFlowV4 variant")
+        raise ValueError("Source run has the wrong GeneFlowV2 report_method")
+    if spec.expected_v2_variant is not None and protocol.get("v2_variant") != spec.expected_v2_variant:
+        raise ValueError("Source run is not the full GeneFlowV2 variant")
     if protocol.get("split_manifest_sha256") != C1_SPLIT_SHA256:
         raise ValueError("Source run does not use the frozen guarded C1 split")
     if int(protocol.get("evaluation_cell_count", -1)) != EXPECTED_CELL_COUNT:

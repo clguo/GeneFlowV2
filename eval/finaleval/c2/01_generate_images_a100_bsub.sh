@@ -1,7 +1,7 @@
 #!/bin/bash
 # Submit exactly with: bsub < 01_generate_images_a100_bsub.sh
 #BSUB -q gpua100
-#BSUB -J c2_gf_v4hp_gen_s1000
+#BSUB -J c2_gf_v2hp_gen_s1000
 #BSUB -n 8
 #BSUB -gpu "num=1:mode=exclusive_process"
 #BSUB -W 24:00

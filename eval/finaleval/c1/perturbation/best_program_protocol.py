@@ -1,6 +1,5 @@
 """Frozen protocol for the C1 marker-program direction screen.
 
-GeneFlowV4 is the implementation name of GeneFlowV2 in the manuscript.
 The screen compares two data-supported cell-type axes and uses explicit
 cross-category-neutral gene controls selected from outer-training data.
 """

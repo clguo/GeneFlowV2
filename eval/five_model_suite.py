@@ -22,7 +22,7 @@ class MethodSpec:
     display_name: str
     directory: str
     source_method: str
-    v4_variant: str | None
+    v2_variant: str | None
     output_suffix: str
 
 
@@ -36,35 +36,35 @@ METHODS = (
         "dopri5_conditional",
     ),
     MethodSpec(
-        "GeneFlow-Global-V4-Matched",
+        "GeneFlow-Global-V2-Matched",
         "GeneFlow-Matched",
         "matched",
-        "GeneFlow-Global-V4-Matched",
+        "GeneFlow-Global-V2-Matched",
         None,
         "dopri5_cfg1",
     ),
     MethodSpec(
-        "GeneFlowV4-AllObserved",
+        "GeneFlowV2-AllObserved",
         "All-observed",
         "all_observed",
-        "GeneFlowV4",
+        "GeneFlowV2",
         "all_observed",
         "dopri5_cfg1",
     ),
     MethodSpec(
-        "GeneFlowV4-NoRanking",
+        "GeneFlowV2-NoRanking",
         "No-ranking",
         "no_ranking",
-        "GeneFlowV4",
+        "GeneFlowV2",
         "no_ranking",
         "dopri5_cfg1",
     ),
     MethodSpec(
-        "GeneFlowV4",
-        "Full V4",
-        "full_v4",
-        "GeneFlowV4",
-        "full_v4",
+        "GeneFlowV2",
+        "Full GeneFlowV2",
+        "full_v2",
+        "GeneFlowV2",
+        "full_v2",
         "dopri5_cfg1",
     ),
 )
@@ -105,8 +105,8 @@ METHOD_PROVENANCE_SHA256_FIELDS = (
     "baseline_config_sha256",
     "training_config_sha256",
     "run_marker_sha256",
-    "reference_v4_checkpoint_sha256",
-    "reference_v4_config_sha256",
+    "reference_v2_checkpoint_sha256",
+    "reference_v2_config_sha256",
 )
 
 
@@ -295,7 +295,7 @@ def fixed_generation_fingerprint(protocol: Mapping[str, Any]) -> Mapping[str, An
         )
     shared_corpus_sha256 = implementation.get("shared_corpus_and_metrics")
     if shared_corpus_sha256 is None:
-        # GeneFlowV4 directly executes this evaluator; the official and matched
+        # GeneFlowV2 directly executes this evaluator; the official and matched
         # adapters record the same file under shared_corpus_and_metrics.
         shared_corpus_sha256 = implementation.get("evaluator")
     if shared_corpus_sha256 is None:
@@ -425,29 +425,29 @@ def require_finite_float(
     return value
 
 
-def validate_v4_variant_contract(
+def validate_v2_variant_contract(
     method: MethodSpec, protocol: Mapping[str, Any], root: Path
 ) -> None:
-    if method.v4_variant is None:
+    if method.v2_variant is None:
         return
     contract = protocol.get("variant_contract")
     model_config = protocol.get("model_config")
     training_config = protocol.get("training_config")
     if not isinstance(contract, Mapping):
-        raise ValueError(f"V4 variant contract is missing: {root}")
+        raise ValueError(f"GeneFlowV2 variant contract is missing: {root}")
     if not isinstance(model_config, Mapping) or not isinstance(training_config, Mapping):
-        raise ValueError(f"V4 model/training configuration is missing: {root}")
+        raise ValueError(f"GeneFlowV2 model/training configuration is missing: {root}")
     required_contract_fields = {
         "routing_mode",
         "condition_ranking_weight",
         "selection_ranking_weight",
         "recorded_ablation_variant",
-        "reference_v4_config",
-        "reference_v4_config_sha256",
+        "reference_v2_config",
+        "reference_v2_config_sha256",
     }
     missing = sorted(required_contract_fields.difference(contract))
     if missing:
-        raise ValueError(f"V4 variant contract is missing {missing}: {root}")
+        raise ValueError(f"GeneFlowV2 variant contract is missing {missing}: {root}")
 
     routing_mode = str(contract["routing_mode"])
     condition_weight = require_finite_float(
@@ -464,35 +464,35 @@ def validate_v4_variant_contract(
         training_config, "selection_ranking_weight", f"{root}/training_config"
     )
     if routing_mode != configured_routing:
-        raise ValueError(f"V4 contract/model routing mismatch: {root}")
+        raise ValueError(f"GeneFlowV2 contract/model routing mismatch: {root}")
     if condition_weight != configured_condition or selection_weight != configured_selection:
-        raise ValueError(f"V4 contract/training ranking-weight mismatch: {root}")
+        raise ValueError(f"GeneFlowV2 contract/training ranking-weight mismatch: {root}")
 
     recorded_ablation = contract["recorded_ablation_variant"]
-    reference_path = contract["reference_v4_config"]
-    reference_sha = contract["reference_v4_config_sha256"]
-    if method.v4_variant == "full_v4":
+    reference_path = contract["reference_v2_config"]
+    reference_sha = contract["reference_v2_config_sha256"]
+    if method.v2_variant == "full_v2":
         if recorded_ablation not in (None, ""):
-            raise ValueError(f"Full V4 declares an ablation: {root}")
+            raise ValueError(f"Full GeneFlowV2 declares an ablation: {root}")
         if routing_mode != "hard" or condition_weight <= 0.0 or selection_weight <= 0.0:
-            raise ValueError(f"Full V4 contract has invalid routing/ranking semantics: {root}")
+            raise ValueError(f"Full GeneFlowV2 contract has invalid routing/ranking semantics: {root}")
         if reference_path not in (None, "") or reference_sha not in (None, ""):
-            raise ValueError(f"Full V4 unexpectedly declares a reference config: {root}")
-    elif method.v4_variant == "all_observed":
+            raise ValueError(f"Full GeneFlowV2 unexpectedly declares a reference config: {root}")
+    elif method.v2_variant == "all_observed":
         if recorded_ablation != "all_observed" or routing_mode != "all_observed":
             raise ValueError(f"All-observed contract has invalid routing semantics: {root}")
         if condition_weight <= 0.0 or selection_weight <= 0.0:
             raise ValueError(f"All-observed contract dropped ranking losses: {root}")
         if not str(reference_path or ""):
-            raise ValueError(f"All-observed contract has no Full-V4 reference: {root}")
+            raise ValueError(f"All-observed contract has no Full GeneFlowV2 reference: {root}")
         require_sha256(reference_sha, f"{root}/variant reference config")
-    elif method.v4_variant == "no_ranking":
+    elif method.v2_variant == "no_ranking":
         if recorded_ablation != "no_ranking" or routing_mode != "hard":
             raise ValueError(f"No-ranking contract has invalid routing semantics: {root}")
         if condition_weight != 0.0 or selection_weight != 0.0:
             raise ValueError(f"No-ranking contract retains a ranking loss: {root}")
         if not str(reference_path or ""):
-            raise ValueError(f"No-ranking contract has no Full-V4 reference: {root}")
+            raise ValueError(f"No-ranking contract has no Full GeneFlowV2 reference: {root}")
         require_sha256(reference_sha, f"{root}/variant reference config")
 
 
@@ -510,8 +510,8 @@ def method_provenance_fingerprint(
         "baseline_config_path",
         "training_config_path",
         "run_marker_path",
-        "reference_v4_checkpoint_path",
-        "reference_v4_config_path",
+        "reference_v2_checkpoint_path",
+        "reference_v2_config_path",
         "checkpoint_epoch",
         "completed_training_epoch",
         "checkpoint_selection_score",
@@ -529,14 +529,14 @@ def method_provenance_fingerprint(
     required_hashes: tuple[str, ...]
     if method.report_method == "OfficialGeneFlow":
         required_hashes = ("checkpoint_sha256", "training_config_sha256")
-    elif method.report_method == "GeneFlow-Global-V4-Matched":
+    elif method.report_method == "GeneFlow-Global-V2-Matched":
         required_hashes = (
             "checkpoint_sha256",
             "latest_checkpoint_sha256",
             "baseline_config_sha256",
             "run_marker_sha256",
-            "reference_v4_checkpoint_sha256",
-            "reference_v4_config_sha256",
+            "reference_v2_checkpoint_sha256",
+            "reference_v2_config_sha256",
         )
     else:
         required_hashes = (
@@ -545,67 +545,67 @@ def method_provenance_fingerprint(
             "run_config_sha256",
         )
         if not isinstance(protocol.get("training_config"), Mapping):
-            raise ValueError(f"V4 protocol has no training configuration: {root}")
+            raise ValueError(f"GeneFlowV2 protocol has no training configuration: {root}")
     missing = [field for field in required_hashes if field not in protocol]
     if missing:
         raise ValueError(f"Required training provenance is missing {missing}: {root}")
     return fingerprint
 
 
-def validate_cross_v4_references(runs: Sequence[AuthenticatedRun]) -> None:
+def validate_cross_v2_references(runs: Sequence[AuthenticatedRun]) -> None:
     by_method: dict[str, list[AuthenticatedRun]] = {}
     for run in runs:
         by_method.setdefault(run.method.report_method, []).append(run)
 
-    full = by_method["GeneFlowV4"][0].generation_protocol
+    full = by_method["GeneFlowV2"][0].generation_protocol
     full_checkpoint_sha = require_sha256(
-        full.get("checkpoint_sha256"), "Full V4 checkpoint"
+        full.get("checkpoint_sha256"), "Full GeneFlowV2 checkpoint"
     )
     full_config_sha = require_sha256(
-        full.get("run_config_sha256"), "Full V4 run config"
+        full.get("run_config_sha256"), "Full GeneFlowV2 run config"
     )
     full_model = full.get("model_config")
     full_training = full.get("training_config")
     if not isinstance(full_model, Mapping) or not isinstance(full_training, Mapping):
-        raise ValueError("Full V4 protocol has no model/training configuration")
+        raise ValueError("Full GeneFlowV2 protocol has no model/training configuration")
 
-    for report_method in ("GeneFlowV4-AllObserved", "GeneFlowV4-NoRanking"):
+    for report_method in ("GeneFlowV2-AllObserved", "GeneFlowV2-NoRanking"):
         protocol = by_method[report_method][0].generation_protocol
         contract = protocol["variant_contract"]
         if require_sha256(
-            contract.get("reference_v4_config_sha256"),
-            f"{report_method} Full-V4 reference config",
+            contract.get("reference_v2_config_sha256"),
+            f"{report_method} Full GeneFlowV2 reference config",
         ) != full_config_sha:
-            raise ValueError(f"{report_method} does not reference the evaluated Full V4 config")
+            raise ValueError(f"{report_method} does not reference the evaluated Full GeneFlowV2 config")
 
-    all_observed = by_method["GeneFlowV4-AllObserved"][0].generation_protocol
+    all_observed = by_method["GeneFlowV2-AllObserved"][0].generation_protocol
     expected_all_model = dict(full_model)
     expected_all_model["routing_mode"] = "all_observed"
     if dict(all_observed["model_config"]) != expected_all_model:
-        raise ValueError("All-observed model differs from evaluated Full V4 beyond routing")
+        raise ValueError("All-observed model differs from evaluated Full GeneFlowV2 beyond routing")
     if dict(all_observed["training_config"]) != dict(full_training):
-        raise ValueError("All-observed training differs from evaluated Full V4")
+        raise ValueError("All-observed training differs from evaluated Full GeneFlowV2")
 
-    no_ranking = by_method["GeneFlowV4-NoRanking"][0].generation_protocol
+    no_ranking = by_method["GeneFlowV2-NoRanking"][0].generation_protocol
     expected_no_training = dict(full_training)
     expected_no_training["condition_ranking_weight"] = 0.0
     expected_no_training["selection_ranking_weight"] = 0.0
     if dict(no_ranking["model_config"]) != dict(full_model):
-        raise ValueError("No-ranking model differs from evaluated Full V4")
+        raise ValueError("No-ranking model differs from evaluated Full GeneFlowV2")
     if dict(no_ranking["training_config"]) != expected_no_training:
-        raise ValueError("No-ranking training differs from evaluated Full V4 beyond ranking")
+        raise ValueError("No-ranking training differs from evaluated Full GeneFlowV2 beyond ranking")
 
-    matched = by_method["GeneFlow-Global-V4-Matched"][0].generation_protocol
+    matched = by_method["GeneFlow-Global-V2-Matched"][0].generation_protocol
     if require_sha256(
-        matched.get("reference_v4_checkpoint_sha256"),
-        "GeneFlow-Matched Full-V4 reference checkpoint",
+        matched.get("reference_v2_checkpoint_sha256"),
+        "GeneFlow-Matched Full GeneFlowV2 reference checkpoint",
     ) != full_checkpoint_sha:
-        raise ValueError("GeneFlow-Matched does not reference the evaluated Full V4 checkpoint")
+        raise ValueError("GeneFlow-Matched does not reference the evaluated Full GeneFlowV2 checkpoint")
     if require_sha256(
-        matched.get("reference_v4_config_sha256"),
-        "GeneFlow-Matched Full-V4 reference config",
+        matched.get("reference_v2_config_sha256"),
+        "GeneFlow-Matched Full GeneFlowV2 reference config",
     ) != full_config_sha:
-        raise ValueError("GeneFlow-Matched does not reference the evaluated Full V4 config")
+        raise ValueError("GeneFlow-Matched does not reference the evaluated Full GeneFlowV2 config")
 
 
 def validate_fixed_protocol(protocol: Mapping[str, Any], seed: int, root: Path) -> None:
@@ -703,12 +703,12 @@ def authenticate_run(method: MethodSpec, seed: int, root: str | Path) -> Authent
             f"{method.report_method} expects source {method.source_method}, got "
             f"{generation_protocol.get('method')}: {root}"
         )
-    if method.v4_variant is not None:
-        if generation_protocol.get("v4_variant") != method.v4_variant:
-            raise ValueError(f"V4 variant identity mismatch for {method.report_method}: {root}")
+    if method.v2_variant is not None:
+        if generation_protocol.get("v2_variant") != method.v2_variant:
+            raise ValueError(f"GeneFlowV2 variant identity mismatch for {method.report_method}: {root}")
         if generation_protocol.get("report_method") != method.report_method:
-            raise ValueError(f"V4 report-method provenance mismatch: {root}")
-        validate_v4_variant_contract(method, generation_protocol, root)
+            raise ValueError(f"GeneFlowV2 report-method provenance mismatch: {root}")
+        validate_v2_variant_contract(method, generation_protocol, root)
     validate_fixed_protocol(generation_protocol, seed, root)
     validate_fixed_metrics(metric_protocol, root)
     evaluation_cell_count = require_int(
@@ -879,5 +879,5 @@ def authenticate_suite(result_root: str | Path) -> list[AuthenticatedRun]:
                 f"Cell {cell_id!r} reuses latent noise across generation seeds"
             )
 
-    validate_cross_v4_references(runs)
+    validate_cross_v2_references(runs)
     return runs

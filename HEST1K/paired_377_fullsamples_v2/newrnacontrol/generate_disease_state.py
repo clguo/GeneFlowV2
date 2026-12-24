@@ -22,8 +22,8 @@ from disease_state_protocol import (  # noqa: E402
     STEPS,
     STRATUM_NAMES,
     SUITE,
-    V4_CHECKPOINT,
-    V4_EPOCH,
+    V2_CHECKPOINT,
+    V2_EPOCH,
 )
 from model_runtime import integrate_euler, load_expression, load_generator, save_rgb, velocity  # noqa: E402
 from protocol import (  # noqa: E402
@@ -114,10 +114,10 @@ def main() -> None:
     model, model_genes, metadata = load_generator(
         str(condition["method"]),
         device,
-        v4_checkpoint=V4_CHECKPOINT if condition["method"] == "full_v4" else None,
+        v2_checkpoint=V2_CHECKPOINT if condition["method"] == "full_v2" else None,
     )
-    if condition["method"] == "full_v4" and int(metadata["epoch"]) != V4_EPOCH:
-        raise ValueError(f"expected GeneFlowV4 epoch {V4_EPOCH}, got {metadata['epoch']}")
+    if condition["method"] == "full_v2" and int(metadata["epoch"]) != V2_EPOCH:
+        raise ValueError(f"expected GeneFlowV2 epoch {V2_EPOCH}, got {metadata['epoch']}")
     model.requires_grad_(False)
     if model_genes != panel["gene_names"]:
         raise ValueError("generator and panel gene orders differ")

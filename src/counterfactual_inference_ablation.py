@@ -64,10 +64,10 @@ def matched_sdedit_state(
     seed: int,
     stochastic_path_noise: float = 0.05,
 ) -> torch.Tensor:
-    """Sample the V4 training path at a fixed time using reproducible noise.
+    """Sample the GeneFlowV2 training path at a fixed time using reproducible noise.
 
     The same returned state must be reused for the source-RNA and target-RNA
-    trajectories.  In V4's convention t=0 is noise and t=1 is the image.
+    trajectories.  In GeneFlowV2's convention t=0 is noise and t=1 is the image.
     """
     if real_images.ndim != 4:
         raise ValueError("real_images must have shape [B,C,H,W]")

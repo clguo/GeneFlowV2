@@ -1,7 +1,7 @@
 #!/bin/bash
 # Generate HEST-1K validation images or TENX125 zero-shot images with the settings used on our
 # cluster: EMA weights of the epoch-12 checkpoint, generation seed 1000, 50 explicit-Euler steps,
-# classifier-free guidance 2.0. These are the arguments of HEST1K/run_geneflowv4_epoch12_validation_shard.sh
+# classifier-free guidance 2.0. These are the arguments of HEST1K/run_geneflowv2_epoch12_validation_shard.sh
 # and HEST1K/tenx125_zeroshot_v1/run_generation_interactive.sh.
 #
 # Usage:
@@ -22,7 +22,7 @@ cd "$REPO"
 export PYTHONUNBUFFERED=1 PYTHONHASHSEED=0
 case "$TARGET" in
   hest1k)
-    SCRIPT=HEST1K/generate_geneflowv4_full_validation_shard.py
+    SCRIPT=HEST1K/generate_geneflowv2_full_validation_shard.py
     ROOT=HEST1K/paired_377_fullsamples_v2
     COUNT=${5:-20} ;;
   tenx125)

@@ -63,7 +63,7 @@ def main():
     audit_frames = []
     for condition in args.conditions:
         if experiment is not None:
-            checkpoint_key = "v4_checkpoint" if condition.startswith("geneflowv4_") else "geneflow_checkpoint"
+            checkpoint_key = "v2_checkpoint" if condition.startswith("geneflowv2_") else "geneflow_checkpoint"
             expected_sha256 = experiment["file_sha256"][experiment[checkpoint_key]]
             for shard_index in range(experiment["shard_count"]):
                 shard = root / "runs" / condition / f"shard_{shard_index:02d}"
@@ -74,8 +74,8 @@ def main():
                 generation = read_json(generation_path)
                 if generation["model"]["checkpoint_sha256"] != expected_sha256:
                     raise ValueError("Generation used a different checkpoint")
-                if checkpoint_key == "v4_checkpoint" and generation["model"]["epoch"] != 12:
-                    raise ValueError("Expected GeneFlowV4 epoch 12")
+                if checkpoint_key == "v2_checkpoint" and generation["model"]["epoch"] != 12:
+                    raise ValueError("Expected GeneFlowV2 epoch 12")
         state_directory = root / "evaluation" / condition
         if state_directory.is_dir():
             frame = authenticated_csv(state_directory, "per_direction_metrics.csv")

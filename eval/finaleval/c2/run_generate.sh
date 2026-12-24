@@ -2,13 +2,13 @@
 
 PROJECT_DIR=/work3/chagu/extraspace/iclr2027/PerturbFlow
 C2_DIR=$PROJECT_DIR/eval/finaleval/c2
-TRAIN_ROOT=$PROJECT_DIR/h100_results/geneflow_official_arch_v4_hparams_c2_spatial_80_20_seed42
+TRAIN_ROOT=$PROJECT_DIR/h100_results/geneflow_official_arch_v2_hparams_c2_spatial_80_20_seed42
 MODEL=$TRAIN_ROOT/checkpoints/best_checkpoint.pt
 ADATA=$PROJECT_DIR/processed_data/c2_clean/Xeniumranger_V1_hSkin_Melanoma_Add_on_FFPE/adata.h5ad
 IMAGE_PATHS=$PROJECT_DIR/processed_data/derived/c2_singlecell/cell_image_paths.json
 SPLIT=$PROJECT_DIR/processed_data/derived/c2_singlecell/split_manifest_seed42.json
 DRIVER=$C2_DIR/generate_images.py
-OUTPUT=$C2_DIR/results/geneflow_official_arch_v4_hparams/seed_1000_dopri5_conditional
+OUTPUT=$C2_DIR/results/geneflow_official_arch_v2_hparams/seed_1000_dopri5_conditional
 
 mkdir -p "$C2_DIR/logs" "$OUTPUT"
 source ~/.bashrc || true
@@ -28,9 +28,9 @@ for required_file in \
   "$IMAGE_PATHS" \
   "$SPLIT" \
   "$DRIVER" \
-  "$PROJECT_DIR/eval/geneflow_official_arch_v4_hparams_evaluate_image_quality.py" \
-  "$PROJECT_DIR/rectified/geneflowv4_evaluate_image_quality.py" \
-  "$PROJECT_DIR/rectified/train_geneflow_official_arch_v4_hparams.py"
+  "$PROJECT_DIR/eval/geneflow_official_arch_v2_hparams_evaluate_image_quality.py" \
+  "$PROJECT_DIR/rectified/geneflowv2_evaluate_image_quality.py" \
+  "$PROJECT_DIR/rectified/train_geneflow_official_arch_v2_hparams.py"
 do
   if [ ! -s "$required_file" ]; then
     echo "Missing or empty required file: $required_file" >&2
@@ -41,8 +41,8 @@ done
 python -c "import anndata, numpy, torch, torchvision, tqdm; from PIL import Image"
 python -m py_compile \
   "$DRIVER" \
-  "$PROJECT_DIR/eval/geneflow_official_arch_v4_hparams_evaluate_image_quality.py" \
-  "$PROJECT_DIR/rectified/geneflowv4_evaluate_image_quality.py"
+  "$PROJECT_DIR/eval/geneflow_official_arch_v2_hparams_evaluate_image_quality.py" \
+  "$PROJECT_DIR/rectified/geneflowv2_evaluate_image_quality.py"
 
 echo "C2 GeneFlow generation-only run"
 echo "Checkpoint: $MODEL"

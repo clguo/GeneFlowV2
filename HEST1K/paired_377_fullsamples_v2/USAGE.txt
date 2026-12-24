@@ -70,7 +70,7 @@ Train/validation split (80:20, seed 42)
   hashes across splits, and validation of the saved manifests and file hashes.
   Fix this split across all model comparisons. Fit any learned preprocessing
   and evaluator parameters only on train. Per-cell RNA library normalization
-  needs no statistics from val. The existing generic GeneFlowV4 launch script
+  needs no statistics from val. The existing generic GeneFlowV2 launch script
   still needs the new sharded-data interface; these views do not modify it.
 
   This is within-slide spatial holdout, as in C2, not a patient-held-out or

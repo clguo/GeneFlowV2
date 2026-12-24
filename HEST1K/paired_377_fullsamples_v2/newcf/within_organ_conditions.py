@@ -9,16 +9,16 @@ from protocol import CONDITIONS as BASE_CONDITIONS
 
 CONDITIONS: Mapping[str, Mapping[str, Any]] = {
     **BASE_CONDITIONS,
-    "geneflowv4_cfg3": {
-        "method": "full_v4",
+    "geneflowv2_cfg3": {
+        "method": "full_v2",
         "cfg": 3.0,
-        "display_name": "GeneFlowV4 (CFG=3)",
+        "display_name": "GeneFlowV2 (CFG=3)",
         "role": "guidance_sweep",
     },
-    "geneflowv4_cfg4": {
-        "method": "full_v4",
+    "geneflowv2_cfg4": {
+        "method": "full_v2",
         "cfg": 4.0,
-        "display_name": "GeneFlowV4 (CFG=4)",
+        "display_name": "GeneFlowV2 (CFG=4)",
         "role": "guidance_sweep",
     },
 }

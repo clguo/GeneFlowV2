@@ -35,8 +35,8 @@ from eval.finaleval.c1.withintypecontrol.protocol import (  # noqa: E402
     sha256_file,
 )
 from eval.rna_control_v1.model_runtime import load_generator  # noqa: E402
-from rectified.geneflowv4_evaluate_image_quality import (  # noqa: E402
-    generate_v4_batch,
+from rectified.geneflowv2_evaluate_image_quality import (  # noqa: E402
+    generate_v2_batch,
     save_rgb_png,
 )
 from src.generation_evaluation import make_per_sample_noise  # noqa: E402
@@ -237,7 +237,7 @@ def main() -> None:
         for offset in range(pair_stop - pair_start):
             if not torch.equal(shared_noise[2 * offset], shared_noise[2 * offset + 1]):
                 raise AssertionError("A/B latent equality failed before integration")
-        generated, diagnostics = generate_v4_batch(
+        generated, diagnostics = generate_v2_batch(
             model, current_expression, gene_mask, shared_noise.to(device), solver_args
         )
         generated = generated.detach().cpu()

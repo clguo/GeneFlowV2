@@ -5,9 +5,9 @@ PROJECT=/work3/chagu/extraspace/iclr2027/PerturbFlow
 NEWCF=$PROJECT/HEST1K/paired_377_fullsamples_v2/newcf
 RESULTS=$NEWCF/results_disease_state_epoch12_uni2h_last2_v1
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
-CHECKPOINT=$PROJECT/HEST1K/geneflowv4_fullsamples_training/checkpoints/checkpoint_epoch_12.pt
+CHECKPOINT=$PROJECT/HEST1K/geneflowv2_fullsamples_training/checkpoints/checkpoint_epoch_12.pt
 READOUT=$PROJECT/HEST1K/he2rna_uni2h_last2_fullsamples_v2_c1c2_aligned_seed1701/best_he2rna_validator.pt
-CONDITION=${1:?Specify geneflow_cfg1, geneflowv4_cfg1, or geneflowv4_cfg2}
+CONDITION=${1:?Specify geneflow_cfg1, geneflowv2_cfg1, or geneflowv2_cfg2}
 
 cd "$PROJECT"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
@@ -29,7 +29,7 @@ for name, expected in protocol["file_sha256"].items():
             digest.update(chunk)
     if digest.hexdigest() != expected:
         raise ValueError(f"Frozen input changed: {name}")
-checkpoint = torch.load(protocol["v4_checkpoint"], map_location="cpu", mmap=True, weights_only=False)
+checkpoint = torch.load(protocol["v2_checkpoint"], map_location="cpu", mmap=True, weights_only=False)
 assert checkpoint["epoch"] + 1 == 12 and checkpoint["epoch_complete"]
 assert checkpoint["split_manifest_sha256"] == protocol["outer_split_manifest_sha256"]
 print("Authenticated epoch 12, fixed panel, and fine-tuned UNI2-h", flush=True)
@@ -37,8 +37,8 @@ PY
 
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 checkpoint_args=()
-if [[ "$CONDITION" == geneflowv4_cfg* ]]; then
-  checkpoint_args=(--v4-checkpoint "$CHECKPOINT")
+if [[ "$CONDITION" == geneflowv2_cfg* ]]; then
+  checkpoint_args=(--v2-checkpoint "$CHECKPOINT")
 fi
 
 for shard in 0 1 2 3; do

@@ -30,7 +30,7 @@ from eval.finaleval.c1.newrnacontrol.protocol import (  # noqa: E402
     sha256_file,
 )
 from eval.rna_control_v1.model_runtime import load_generator  # noqa: E402
-from rectified.compare_geneflow_v4_two_rna_counterfactual import integrate_fixed  # noqa: E402
+from rectified.compare_geneflow_v2_two_rna_counterfactual import integrate_fixed  # noqa: E402
 from src.counterfactual_inference_ablation import (  # noqa: E402
     OutputSpecification,
     apply_output_specification,

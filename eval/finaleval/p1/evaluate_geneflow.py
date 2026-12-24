@@ -22,12 +22,12 @@ PROJECT = Path("/work3/chagu/extraspace/iclr2027/PerturbFlow")
 HERE = PROJECT / "eval/finaleval/p1"
 SOURCE = (
     HERE
-    / "results/geneflow_official_arch_v4_hparams"
+    / "results/geneflow_official_arch_v2_hparams"
     / "seed_1000_dopri5_conditional"
 )
 OUTPUT = (
     HERE
-    / "results/geneflow_official_arch_v4_hparams"
+    / "results/geneflow_official_arch_v2_hparams"
     / "seed_1000_dopri5_conditional_9metrics_7class_smoothl1"
 )
 ADATA = (
@@ -356,13 +356,13 @@ def main() -> None:
     spec = core.EvaluationSpec(
         key="geneflow_p1",
         display_name="GeneFlow (P1)",
-        family="GeneFlow-OfficialArch-V4Hparams",
+        family="GeneFlow-OfficialArch-V2Hparams",
         cfg=1.0,
         source_run=source,
         output_dir=output,
-        expected_source_method="GeneFlow-OfficialArch-V4Hparams",
+        expected_source_method="GeneFlow-OfficialArch-V2Hparams",
         expected_report_method=None,
-        expected_v4_variant=None,
+        expected_v2_variant=None,
     )
     core.run_final_evaluation(spec, args, Path(__file__))
 

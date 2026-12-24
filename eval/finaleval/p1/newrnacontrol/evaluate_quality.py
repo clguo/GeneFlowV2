@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[4]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from rectified import geneflowv4_evaluate_image_quality as image_quality
+from rectified import geneflowv2_evaluate_image_quality as image_quality
 from tqdm import tqdm  # noqa: E402
 from eval.finaleval.p1.newrnacontrol.protocol import (  # noqa: E402
     CATEGORIES,

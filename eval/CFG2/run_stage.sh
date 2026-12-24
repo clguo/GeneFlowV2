@@ -20,10 +20,10 @@ INPUT=$BASE/cell_patch_256_aux/input
 ADATA=$BASE/adata.h5ad
 IMAGE_PATHS=$INPUT/cell_image_paths.json
 SPLIT=$PROJECT_DIR/h100_results/splits/c1_spatial_80_20_seed42.json
-TRAIN_ROOT=$PROJECT_DIR/h100_results/geneflowv4_expression_routed_spatial_80_20
+TRAIN_ROOT=$PROJECT_DIR/h100_results/geneflowv2_expression_routed_spatial_80_20
 MODEL=$TRAIN_ROOT/checkpoints/best_checkpoint.pt
 LATEST=$TRAIN_ROOT/checkpoints/latest_checkpoint.pt
-RUN_CONFIG=$TRAIN_ROOT/geneflowv4_config.json
+RUN_CONFIG=$TRAIN_ROOT/geneflowv2_config.json
 UNI2H_MODEL_PATH=$PROJECT_DIR/pretrained/UNI2-h
 EVALUATOR=$CFG_DIR/evaluate_image_quality.py
 GENERATION_SEED=1000
@@ -47,11 +47,11 @@ if [ "$STAGE" = "metrics" ]; then
 fi
 
 python -c "import anndata, cv2, lpips, numpy, scipy, skimage, sklearn, tifffile, timm, torch, torchvision, tqdm; from PIL import Image"
-python -m py_compile "$EVALUATOR" "$PROJECT_DIR/rectified/geneflowv4_evaluate_image_quality.py" "$PROJECT_DIR/eval/validate_model_checkpoint.py"
-echo "Full GeneFlowV4 | stage=$STAGE | CFG=$GUIDANCE_SCALE | seed=$GENERATION_SEED | output=$OUTPUT"
+python -m py_compile "$EVALUATOR" "$PROJECT_DIR/rectified/geneflowv2_evaluate_image_quality.py" "$PROJECT_DIR/eval/validate_model_checkpoint.py"
+echo "Full GeneFlowV2 | stage=$STAGE | CFG=$GUIDANCE_SCALE | seed=$GENERATION_SEED | output=$OUTPUT"
 
 python "$EVALUATOR" \
-  --expected_variant full_v4 --model_path "$MODEL" --adata "$ADATA" \
+  --expected_variant full_v2 --model_path "$MODEL" --adata "$ADATA" \
   --image_paths "$IMAGE_PATHS" --split_manifest "$SPLIT" --output_dir "$OUTPUT" \
   --stage "$STAGE" --max_samples -1 --selection_seed 42 \
   --generation_seeds "$GENERATION_SEED" --solver dopri5 --gen_steps 50 \

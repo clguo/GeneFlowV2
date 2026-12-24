@@ -41,7 +41,7 @@ from eval.finaleval.c1.full_rna_category_control_v1.common import (  # noqa: E40
 )
 from eval.rna_control_v1.evaluate_rna_control import load_target_z  # noqa: E402
 from eval.rna_control_v1.model_runtime import load_generator  # noqa: E402
-from rectified.compare_geneflow_v4_two_rna_counterfactual import (  # noqa: E402
+from rectified.compare_geneflow_v2_two_rna_counterfactual import (  # noqa: E402
     integrate_fixed,
 )
 from src.counterfactual_inference_ablation import (  # noqa: E402
@@ -57,8 +57,8 @@ DEFAULT_PANEL_DIR = (
     PROJECT_ROOT / "eval/finaleval/c1/full_rna_category_control_v1/results/panel"
 )
 METHODS = (
-    ("official_arch_v4_hparams", 1.0, "geneflow_cfg1"),
-    ("full_v4", 2.0, "geneflowv4_cfg2"),
+    ("official_arch_v2_hparams", 1.0, "geneflow_cfg1"),
+    ("full_v2", 2.0, "geneflowv2_cfg2"),
 )
 
 
@@ -486,13 +486,13 @@ def build_gate(rows: list[dict[str, Any]], summary: list[dict[str, Any]]) -> dic
         (row["condition"], row["output_variant"]): row for row in summary
     }
     baseline = indexed[("geneflow_cfg1", "global_residual")]
-    primary = indexed[("geneflowv4_cfg2", "global_residual")]
+    primary = indexed[("geneflowv2_cfg2", "global_residual")]
     by_pair: dict[tuple[str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
     for row in rows:
         if row["output_variant"] == "global_residual":
             by_pair[(row["pair_id"], row["direction"])][row["condition"]] = row
     paired_deltas = [
-        float(values["geneflowv4_cfg2"]["category_switch_margin"])
+        float(values["geneflowv2_cfg2"]["category_switch_margin"])
         - float(values["geneflow_cfg1"]["category_switch_margin"])
         for values in by_pair.values()
     ]
@@ -524,7 +524,7 @@ def build_gate(rows: list[dict[str, Any]], summary: list[dict[str, Any]]) -> dic
     }
     return {
         "purpose": "engineering smoke gate only; not a statistical claim",
-        "primary_condition": "geneflowv4_cfg2",
+        "primary_condition": "geneflowv2_cfg2",
         "baseline_condition": "geneflow_cfg1",
         "primary_output_variant": "global_residual",
         "pair_count": len(paired_deltas),
@@ -552,9 +552,9 @@ def write_latex(path: Path, summary: list[dict[str, Any]], gate: dict[str, Any])
         r"Condition & Category margin & Exact margin & Target gain & Direction cosine \\",
         r"\midrule",
     ]
-    for condition in ("geneflow_cfg1", "geneflowv4_cfg2"):
+    for condition in ("geneflow_cfg1", "geneflowv2_cfg2"):
         row = rows[(condition, "global_residual")]
-        display = "GeneFlow (V4 setup)" if condition == "geneflow_cfg1" else "GeneFlowV4, CFG=2"
+        display = "GeneFlow (GeneFlowV2 setup)" if condition == "geneflow_cfg1" else "GeneFlowV2, CFG=2"
         lines.append(
             f"{display} & {float(row['category_switch_margin_mean']):.5f} & "
             f"{float(row['exact_profile_switch_margin_mean']):.5f} & "
@@ -591,7 +591,7 @@ def write_overview(
         ("Real source A", inputs["source_images"]),
         ("Matched real target B", inputs["target_images"]),
         ("GeneFlow CF", generated["geneflow_cfg1"]["global_residual"]),
-        ("GeneFlowV4 CFG=2 CF", generated["geneflowv4_cfg2"]["global_residual"]),
+        ("GeneFlowV2 CFG=2 CF", generated["geneflowv2_cfg2"]["global_residual"]),
     )
     for row_index, pair in enumerate(pairs):
         for column_index, (title, images) in enumerate(columns):
@@ -730,13 +730,13 @@ def main() -> None:
         "experiment": "c1_paired_image_counterfactual_smoke_v1",
         "purpose": "engineering validation before the frozen full run",
         "confirmatory_configuration": {
-            "target": "GeneFlowV4 CFG=2",
-            "baseline": "GeneFlow official architecture with V4 hyperparameters, CFG=1",
+            "target": "GeneFlowV2 CFG=2",
+            "baseline": "GeneFlow official architecture with GeneFlowV2 hyperparameters, CFG=1",
         },
         "appendix_configurations_for_full_run": [
-            "GeneFlowV4 CFG=1",
-            "GeneFlowV4 CFG=3",
-            "GeneFlowV4 CFG=4",
+            "GeneFlowV2 CFG=1",
+            "GeneFlowV2 CFG=3",
+            "GeneFlowV2 CFG=4",
         ],
         "pair_selection": (
             "lowest frozen pair_rank in each of the ten cross-category strata; "

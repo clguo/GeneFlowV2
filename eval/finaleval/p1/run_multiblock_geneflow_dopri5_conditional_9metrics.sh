@@ -4,8 +4,8 @@ set -Eeuo pipefail
 PROJECT=/work3/chagu/extraspace/iclr2027/PerturbFlow
 ROOT=$PROJECT/eval/finaleval/p1
 EVALUATOR=$ROOT/evaluate_geneflow_multiblock_dopri5_conditional_9metrics.py
-SOURCE=$PROJECT/h100_results/geneflow_official_arch_v4_hparams_p1_multiblock_full_validation_seed1000_dopri5_conditional
-OUTPUT=$ROOT/results/geneflow_official_arch_v4_hparams_multiblock/seed_1000_dopri5_conditional_9metrics_fullpatch
+SOURCE=$PROJECT/h100_results/geneflow_official_arch_v2_hparams_p1_multiblock_full_validation_seed1000_dopri5_conditional
+OUTPUT=$ROOT/results/geneflow_official_arch_v2_hparams_multiblock/seed_1000_dopri5_conditional_9metrics_fullpatch
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
 IMAGE_BATCH_SIZE=${IMAGE_BATCH_SIZE:-8}
 RNA_BATCH_SIZE=${RNA_BATCH_SIZE:-8}

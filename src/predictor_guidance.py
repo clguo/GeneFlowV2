@@ -392,7 +392,7 @@ def guided_euler_integrate(
 
         state_for_gradient = state.detach().requires_grad_(True)
         # Stop-gradient through the generator velocity keeps this a first-order
-        # universal-guidance step and avoids retaining the large V4 graph.
+        # universal-guidance step and avoids retaining the large GeneFlowV2 graph.
         endpoint = (
             state_for_gradient
             + (1.0 - time_value) * base_velocity.detach()

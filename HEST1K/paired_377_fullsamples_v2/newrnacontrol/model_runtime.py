@@ -1,4 +1,4 @@
-"""Authenticated GeneFlow/GeneFlowV4 runtime and sharded HEST I/O."""
+"""Authenticated GeneFlow/GeneFlowV2 runtime and sharded HEST I/O."""
 
 from __future__ import annotations
 
@@ -21,8 +21,8 @@ from protocol import (  # noqa: E402
     EXPECTED_GENE_COUNT,
     GENEFLOW_CHECKPOINT,
     GENEFLOW_TRAINING_ROOT,
-    GENEFLOWV4_CHECKPOINT,
-    GENEFLOWV4_TRAINING_ROOT,
+    GENEFLOWV2_CHECKPOINT,
+    GENEFLOWV2_TRAINING_ROOT,
     OUTER_SPLIT_MANIFEST_SHA256,
     normalized_expression,
     read_json,
@@ -54,7 +54,7 @@ def load_generator(
     method_key: str,
     device: Any,
     *,
-    v4_checkpoint: str | Path | None = None,
+    v2_checkpoint: str | Path | None = None,
 ) -> tuple[Any, list[str], dict[str, Any]]:
     import torch
 
@@ -85,28 +85,28 @@ def load_generator(
                 "training_config_sha256": sha256_file(training_config),
             }
         )
-    elif method_key == "full_v4":
+    elif method_key == "full_v2":
         path = (
-            Path(v4_checkpoint).expanduser().resolve()
-            if v4_checkpoint is not None
-            else GENEFLOWV4_CHECKPOINT
+            Path(v2_checkpoint).expanduser().resolve()
+            if v2_checkpoint is not None
+            else GENEFLOWV2_CHECKPOINT
         )
         if not path.is_file():
             raise FileNotFoundError(path)
-        from rectified import geneflowv4_evaluate_image_quality as v4
+        from rectified import geneflowv2_evaluate_image_quality as v2
 
         checkpoint = torch_checkpoint(path)
-        config, checkpoint_genes = v4.validate_v4_checkpoint(checkpoint)
+        config, checkpoint_genes = v2.validate_v2_checkpoint(checkpoint)
         if checkpoint.get("split_manifest_sha256") != OUTER_SPLIT_MANIFEST_SHA256:
-            raise ValueError("GeneFlowV4 checkpoint used a different HEST split")
+            raise ValueError("GeneFlowV2 checkpoint used a different HEST split")
         if checkpoint_genes != genes:
-            raise ValueError("GeneFlowV4 checkpoint gene order differs from HEST data")
+            raise ValueError("GeneFlowV2 checkpoint gene order differs from HEST data")
         if int(config.get("rna_dim", -1)) != EXPECTED_GENE_COUNT:
-            raise ValueError("GeneFlowV4 checkpoint has the wrong RNA dimension")
+            raise ValueError("GeneFlowV2 checkpoint has the wrong RNA dimension")
         if int(config.get("img_channels", -1)) != 3 or int(config.get("img_size", -1)) != 256:
-            raise ValueError("GeneFlowV4 checkpoint is not RGB 256x256")
-        model = v4.load_v4_model(path, device)
-        config_path = GENEFLOWV4_TRAINING_ROOT / "geneflowv4_config.json"
+            raise ValueError("GeneFlowV2 checkpoint is not RGB 256x256")
+        model = v2.load_v2_model(path, device)
+        config_path = GENEFLOWV2_TRAINING_ROOT / "geneflowv2_config.json"
         metadata = {
             "method": method_key,
             "checkpoint": str(path.resolve()),

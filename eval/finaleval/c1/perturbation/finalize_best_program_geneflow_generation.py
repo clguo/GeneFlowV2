@@ -28,7 +28,7 @@ def main() -> None:
     custom.PRIMARY_CFG = 1.0
     custom.DIAGNOSTIC_CFG = 1.0
     custom.GENERATOR_CHECKPOINT = PROJECT_ROOT / (
-        "h100_results/geneflow_official_arch_v4_hparams_spatial_80_20_seed42/"
+        "h100_results/geneflow_official_arch_v2_hparams_spatial_80_20_seed42/"
         "checkpoints/best_checkpoint.pt"
     )
     sys.modules["eval.finaleval.c1.perturbation.geneflow_protocol"] = custom

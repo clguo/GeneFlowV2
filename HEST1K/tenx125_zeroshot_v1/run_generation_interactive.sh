@@ -24,7 +24,7 @@ pids=()
 for shard in 0 1 2; do
   CUDA_VISIBLE_DEVICES=${GPUS[$shard]} "$PYTHON" -B "$R/generate_geneflowv2_tenx125.py" \
     --hest-root "$R" \
-    --checkpoint "$PROJECT/HEST1K/geneflowv4_fullsamples_training/checkpoints/checkpoint_epoch_12.pt" \
+    --checkpoint "$PROJECT/HEST1K/geneflowv2_fullsamples_training/checkpoints/checkpoint_epoch_12.pt" \
     --output-root "$R/generated_geneflowv2_e12_cfg2_seed1000_euler50" \
     --shard-index "$shard" --shard-count 3 --generation-seed 1000 --guidance-scale 2 --steps 50 \
     --batch-size 4 --num-workers 2 --max-hours "$MAX_HOURS" \

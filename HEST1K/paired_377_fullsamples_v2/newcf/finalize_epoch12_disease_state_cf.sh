@@ -11,10 +11,10 @@ export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 "$PYTHON" -B "$NEWCF/summarize_four_metrics.py" \
-  --result-root "$RESULTS" --conditions geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2
+  --result-root "$RESULTS" --conditions geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2
 "$PYTHON" -B "$NEWCF/make_within_organ_pilot_montage.py" \
-  --result-root "$RESULTS" --conditions geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2 \
-  --selection-condition geneflowv4_cfg2 \
+  --result-root "$RESULTS" --conditions geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2 \
+  --selection-condition geneflowv2_cfg2 \
   --selection-metric rna_direction_cosine \
   --output "$RESULTS/report_four_metrics/representative_edits.png"
 

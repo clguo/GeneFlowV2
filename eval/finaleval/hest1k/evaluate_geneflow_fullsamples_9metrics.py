@@ -83,7 +83,7 @@ if str(NEW_RNA_CONTROL) not in sys.path:
 
 from eval import evaluate_generated_he2rna_cycle as cycle  # noqa: E402
 from eval.finaleval.c1 import finaleval_core as core  # noqa: E402
-from rectified import geneflowv4_evaluate_image_quality as image_quality  # noqa: E402
+from rectified import geneflowv2_evaluate_image_quality as image_quality  # noqa: E402
 from src.generation_evaluation import (  # noqa: E402
     finite_summary,
     frechet_distance_from_features,

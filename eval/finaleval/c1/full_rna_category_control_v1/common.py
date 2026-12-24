@@ -105,7 +105,7 @@ def validate_suite_protocol(
         if payload.get("paper_method_name") != PAPER_METHOD_NAME:
             raise ValueError("frozen panel paper method must be GeneFlowV2")
         if payload.get("implementation_method_key") != IMPLEMENTATION_METHOD_KEY:
-            raise ValueError("frozen panel must resolve to implementation full_v4")
+            raise ValueError("frozen panel must resolve to implementation full_v2")
     else:
         expected_header = suite_header(expected_method)
         for field, expected_value in expected_header.items():

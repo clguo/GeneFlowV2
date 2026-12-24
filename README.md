@@ -209,23 +209,20 @@ For C1 / C2 / P1 the AnnData must hold expression processed like the released `a
 
 ```bash
 # Xenium C1 (C2 and P1 likewise, with their own folder and split file)
-python scripts/train_from_config.py --config weights/C1/geneflowv4_config.json \
+python scripts/train_from_config.py --config weights/C1/geneflowv2_config.json \
   --adata data/xenium/C1/adata.h5ad \
   --image_paths data/xenium/C1/cell_image_paths_local.json \
   --split_manifest data/xenium/C1/c1_spatial_80_20_seed42.json \
   --output_dir runs/c1
 
 # HEST-1K
-python scripts/train_from_config.py --config weights/HEST1K/geneflowv4_config.json \
+python scripts/train_from_config.py --config weights/HEST1K/geneflowv2_config.json \
   --hest_root HEST1K/paired_377_fullsamples_v2 \
   --split_manifest HEST1K/paired_377_fullsamples_v2/split_manifest_seed42.json \
   --output_dir runs/hest1k
 ```
 
 Add `--dry_run` to print the command without running it.
-
-> [!NOTE]
-> In the code the model is called `geneflowv4` / `GeneFlowV4`; it is the model the paper calls GeneFlowV2.
 
 ## Reproducing the paper
 
@@ -248,14 +245,14 @@ The scripts below produced the results in the paper. They read their inputs (gen
 
 | Experiment | Scripts |
 |:--|:--|
-| Image quality, paired fidelity, image-to-RNA cycle | C1: `eval/finaleval/c1/evaluate_geneflowv4.py`, `evaluate_geneflow.py` (core in `finaleval_core.py`)<br>P1: `eval/finaleval/p1/evaluate_geneflowv4_k128_multiblock_9metrics.py`, `evaluate_geneflow_multiblock_dopri5_conditional_9metrics.py`<br>HEST-1K: `eval/finaleval/hest1k/evaluate_geneflowv2_fullsamples_9metrics.py`, `evaluate_geneflow_fullsamples_9metrics.py`<br>Cycle metrics with the full-patch evaluators: `eval/finaleval/paper_report/full_patch_he2rna/evaluate_full_patch_rna3.py` |
+| Image quality, paired fidelity, image-to-RNA cycle | C1: `eval/finaleval/c1/evaluate_geneflowv2.py`, `evaluate_geneflow.py` (core in `finaleval_core.py`)<br>P1: `eval/finaleval/p1/evaluate_geneflowv2_k128_multiblock_9metrics.py`, `evaluate_geneflow_multiblock_dopri5_conditional_9metrics.py`<br>HEST-1K: `eval/finaleval/hest1k/evaluate_geneflowv2_fullsamples_9metrics.py`, `evaluate_geneflow_fullsamples_9metrics.py`<br>Cycle metrics with the full-patch evaluators: `eval/finaleval/paper_report/full_patch_he2rna/evaluate_full_patch_rna3.py` |
 | RNA controllability and counterfactual editing | C1 / C2 / P1: `eval/finaleval/{c1,c2,p1}/newrnacontrol/` and `newcf/`, one script per stage (panel, generation, evaluation, image quality, summary); C2 and P1 include the numbered `0*_*.sh` stage launchers, C1 `newrnacontrol/05_full_pipeline_h100_bsub.sh`<br>P1 with the released checkpoint: `eval/finaleval/p1/*multiblock*`<br>HEST-1K: `HEST1K/paired_377_fullsamples_v2/newrnacontrol/` and `newcf/` (`run_epoch12_*.sh`) |
 | Targeted RNA perturbation (C1) | `eval/finaleval/c1/perturbation/`: `run_best_program_screen.py`, `_pilot.py`, `_confirm.py`, `run_best_program_geneflowv2_cfg1.py`, `run_best_program_geneflow*.py`, then `summarize_best_program_method_comparison.py` (CFG 2) and `summarize_best_program_matched_cfg1_comparison.py` (CFG 1) |
 | Within-type control (C1) | `eval/finaleval/c1/withintypecontrol/` |
 | Ablations (C1) | `eval/finaleval/c1/evaluate_all_ablations.py`, `evaluate_path_ablation.py`, `eval/finaleval/paper_report/full_patch_he2rna/evaluate_full_patch_ablation_rna3.py` |
 | H0-mini evaluator robustness | `eval/finaleval/paper_report/full_patch_he2rna/recompute_top5_at_32.py` |
 | Crop overlap under random splits | `rectified/audit_official_geneflow_spatial_leakage.py` |
-| GeneFlow baseline images | `eval/geneflow_official_arch_v4_hparams_evaluate_image_quality.py`, `eval/finaleval/{c2,p1}/generate_images.py` |
+| GeneFlow baseline images | `eval/geneflow_official_arch_v2_hparams_evaluate_image_quality.py`, `eval/finaleval/{c2,p1}/generate_images.py` |
 
 The GeneFlow baseline checkpoints and the H0-mini evaluator are not part of this release.
 
@@ -282,8 +279,8 @@ HEST-1K has two evaluators: the fine-tuned one (RNA control and counterfactual e
 
 ```text
 GeneFlowV2/
-├── src/            model (geneflowv4_model.py), data loaders, spatially guarded splits, H&E-to-RNA evaluator
-├── rectified/      training (geneflowv4_train.py), sampling and image-quality evaluation
+├── src/            model (geneflowv2_model.py), data loaders, spatially guarded splits, H&E-to-RNA evaluator
+├── rectified/      training (geneflowv2_train.py), sampling and image-quality evaluation
 ├── HEST1K/         HEST-1K and TENX125 data preparation, generation and evaluation
 ├── eval/           evaluation of every experiment in the paper
 ├── utils/          Xenium data preparation
@@ -292,7 +289,7 @@ GeneFlowV2/
 └── assets/         figures used in this README
 ```
 
-Outside `scripts/`, `environment/` and `assets/`, every file is the code that trained and evaluated the paper's models, at its original relative path; the `*.sh` files next to the Python scripts are the LSF launchers we used and contain our cluster's absolute paths. `eval/finaleval/c2/finaleval_core.py`, `cf/` and `rna_control/` hold only the shared functions that the C2 `newrnacontrol/` and `newcf/` scripts import.
+Outside `scripts/`, `environment/` and `assets/`, every file is the code that trained and evaluated the paper's models; the `*.sh` files next to the Python scripts are the LSF launchers we used and contain our cluster's absolute paths. `eval/finaleval/c2/finaleval_core.py`, `cf/` and `rna_control/` hold only the shared functions that the C2 `newrnacontrol/` and `newcf/` scripts import.
 
 ## Citation
 

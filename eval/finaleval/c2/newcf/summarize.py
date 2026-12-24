@@ -20,9 +20,9 @@ from eval.finaleval.c2.newrnacontrol.protocol import CONDITIONS, read_json, sha2
 
 HERE = Path(__file__).resolve().parent
 COMPARISONS = (
-    ("geneflowv4_cfg2", "geneflow_cfg1", "primary_system"),
-    ("geneflowv4_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
-    ("geneflowv4_cfg2", "geneflowv4_cfg1", "guidance_ablation"),
+    ("geneflowv2_cfg2", "geneflow_cfg1", "primary_system"),
+    ("geneflowv2_cfg1", "geneflow_cfg1", "same_cfg_diagnostic"),
+    ("geneflowv2_cfg2", "geneflowv2_cfg1", "guidance_ablation"),
 )
 PRIMARY_METRICS = (
     "category_switch_margin",
@@ -228,9 +228,9 @@ def main() -> None:
                 "evaluator_preprocessing_mode": "full_patch",
                 "spatial_block_cluster_inference": True,
                 "conditions": list(CONDITIONS),
-                "primary_system_comparison": "geneflowv4_cfg2 minus geneflow_cfg1",
-                "same_cfg_diagnostic": "geneflowv4_cfg1 minus geneflow_cfg1",
-                "guidance_ablation": "geneflowv4_cfg2 minus geneflowv4_cfg1",
+                "primary_system_comparison": "geneflowv2_cfg2 minus geneflow_cfg1",
+                "same_cfg_diagnostic": "geneflowv2_cfg1 minus geneflow_cfg1",
+                "guidance_ablation": "geneflowv2_cfg2 minus geneflowv2_cfg1",
                 "outputs": outputs,
             },
             handle,

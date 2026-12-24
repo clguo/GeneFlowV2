@@ -32,8 +32,8 @@ from eval.finaleval.p1.newrnacontrol.protocol import (  # noqa: E402
     sha256_file,
 )
 from eval.finaleval.p1.newrnacontrol.model_runtime import load_generator  # noqa: E402
-from rectified.geneflowv4_evaluate_image_quality import (  # noqa: E402
-    generate_v4_batch,
+from rectified.geneflowv2_evaluate_image_quality import (  # noqa: E402
+    generate_v2_batch,
     save_rgb_png,
 )
 from src.generation_evaluation import make_per_sample_noise  # noqa: E402
@@ -207,7 +207,7 @@ def main() -> None:
             category_stop = min(
                 category_start + args.category_batch_size, len(current_rows)
             )
-            generated, diagnostics = generate_v4_batch(
+            generated, diagnostics = generate_v2_batch(
                 model,
                 current_expression[category_start:category_stop],
                 gene_mask[category_start:category_stop],

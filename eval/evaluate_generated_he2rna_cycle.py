@@ -59,12 +59,12 @@ from src.he2rna_validator import (  # noqa: E402
 from src.utils import normalize_rgb  # noqa: E402
 
 
-OFFICIAL_ARCH_V4_HPARAMS = MethodSpec(
-    report_method="GeneFlow-OfficialArch-V4Hparams",
-    display_name="Official architecture + V4 hyperparameters",
-    directory="official_arch_v4_hparams",
-    source_method="GeneFlow-OfficialArch-V4Hparams",
-    v4_variant=None,
+OFFICIAL_ARCH_V2_HPARAMS = MethodSpec(
+    report_method="GeneFlow-OfficialArch-V2Hparams",
+    display_name="Official architecture + GeneFlowV2 hyperparameters",
+    directory="official_arch_v2_hparams",
+    source_method="GeneFlow-OfficialArch-V2Hparams",
+    v2_variant=None,
     output_suffix="dopri5_conditional",
 )
 
@@ -86,11 +86,11 @@ def parse_args() -> argparse.Namespace:
         default="eval/results/c1_guarded_5method_imgq_v1",
     )
     parser.add_argument(
-        "--official_arch_v4_hparams_run",
+        "--official_arch_v2_hparams_run",
         default=None,
         help=(
             "Optional completed image-quality run for the official GeneFlow "
-            "architecture trained with GeneFlowV4 hyperparameters. When set, "
+            "architecture trained with GeneFlowV2 hyperparameters. When set, "
             "it is authenticated and evaluated as a sixth paired corpus."
         ),
     )
@@ -104,14 +104,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--checkpoint",
         default=(
-            "h100_results/geneflowv4_final_counterfactual_audit/"
+            "h100_results/geneflowv2_final_counterfactual_audit/"
             "robust_he2rna_eval_resnet50/best_he2rna_validator.pt"
         ),
     )
     parser.add_argument(
         "--evaluator_sanity",
         default=(
-            "h100_results/geneflowv4_final_counterfactual_audit/"
+            "h100_results/geneflowv2_final_counterfactual_audit/"
             "evaluator_sanity/robust_evaluator_sanity.json"
         ),
     )
@@ -159,8 +159,8 @@ def parse_args() -> argparse.Namespace:
 
 def evaluation_methods(args: argparse.Namespace) -> tuple[MethodSpec, ...]:
     methods = tuple(METHODS)
-    if args.official_arch_v4_hparams_run is not None:
-        methods += (OFFICIAL_ARCH_V4_HPARAMS,)
+    if args.official_arch_v2_hparams_run is not None:
+        methods += (OFFICIAL_ARCH_V2_HPARAMS,)
     return methods
 
 
@@ -322,8 +322,8 @@ def authenticate_inputs(args: argparse.Namespace) -> InputBundle:
     runs = []
     rows_by_view: dict[str, dict[str, dict[str, str]]] = {}
     for method in evaluation_methods(args):
-        if method == OFFICIAL_ARCH_V4_HPARAMS:
-            root = Path(args.official_arch_v4_hparams_run).resolve()
+        if method == OFFICIAL_ARCH_V2_HPARAMS:
+            root = Path(args.official_arch_v2_hparams_run).resolve()
         else:
             root = run_directory(result_root, method, args.generation_seed)
         run = authenticate_run(method, args.generation_seed, root)

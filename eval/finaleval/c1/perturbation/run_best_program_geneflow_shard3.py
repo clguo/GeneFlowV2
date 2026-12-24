@@ -35,7 +35,7 @@ def main() -> None:
     custom.DIAGNOSTIC_CFG = 1.0
     custom.SUITE_NAME = "c1_myeloid_to_epithelial_program_geneflow_shard3_v1"
     custom.GENERATOR_CHECKPOINT = PROJECT_ROOT / (
-        "h100_results/geneflow_official_arch_v4_hparams_spatial_80_20_seed42/"
+        "h100_results/geneflow_official_arch_v2_hparams_spatial_80_20_seed42/"
         "checkpoints/best_checkpoint.pt"
     )
     sys.modules["eval.finaleval.c1.perturbation.geneflow_protocol"] = custom

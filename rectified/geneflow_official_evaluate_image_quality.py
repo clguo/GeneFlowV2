@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Evaluate the guarded-spatial official GeneFlow retraining.
 
-The saved-corpus and metric implementation is shared with the GeneFlowV4
+The saved-corpus and metric implementation is shared with the GeneFlowV2
 image-quality evaluator.  This entry point changes only the model-specific
 parts: it validates and loads the official ``RNAtoHnEModel`` checkpoint and
 adapts its conditional forward method to the shared, corrected ODE solver.
@@ -22,7 +22,7 @@ from torchvision import transforms
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from rectified import geneflowv4_evaluate_image_quality as shared
+from rectified import geneflowv2_evaluate_image_quality as shared
 from src.dataset import CellImageGeneDataset
 from src.generation_evaluation import (
     EVALUATION_UTILS_VERSION,
@@ -477,7 +477,7 @@ def main() -> None:
 
     if args.stage in {"generate", "all"}:
         model_config = dict(protocol["model_config"])
-        shared.load_v4_model = lambda path, target_device: load_official_model(
+        shared.load_v2_model = lambda path, target_device: load_official_model(
             path, model_config, target_device
         )
         shared.generate_validation_corpus(

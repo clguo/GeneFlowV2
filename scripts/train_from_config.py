@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Retrain GeneFlowV2 with exactly the arguments of a released run.
 
-Every training argument is read from the run's ``geneflowv4_config.json`` (shipped
+Every training argument is read from the run's ``geneflowv2_config.json`` (shipped
 next to each checkpoint on https://huggingface.co/ChangluGuo/GeneFlowV2). Only the
 data locations and the output directory are replaced. Before training starts, the
 command line is parsed with the trainer's own argument parser and compared with the
@@ -10,14 +10,14 @@ stored config; any difference stops the run.
 Examples
 --------
 C1, C2 or P1 (Xenium):
-    python scripts/train_from_config.py --config weights/C1/geneflowv4_config.json \
+    python scripts/train_from_config.py --config weights/C1/geneflowv2_config.json \
         --adata data/xenium/C1/adata.h5ad \
         --image_paths data/xenium/C1/cell_image_paths_local.json \
         --split_manifest data/xenium/C1/c1_spatial_80_20_seed42.json \
         --output_dir runs/c1
 
 HEST-1K:
-    python scripts/train_from_config.py --config weights/HEST1K/geneflowv4_config.json \
+    python scripts/train_from_config.py --config weights/HEST1K/geneflowv2_config.json \
         --hest_root HEST1K/paired_377_fullsamples_v2 \
         --split_manifest HEST1K/paired_377_fullsamples_v2/split_manifest_seed42.json \
         --output_dir runs/hest1k
@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TRAINER = REPO / "rectified" / "geneflowv4_train.py"
+TRAINER = REPO / "rectified" / "geneflowv2_train.py"
 PATH_ARGS = ("adata", "image_paths", "hest_root", "split_manifest", "output_dir")
 
 
@@ -43,9 +43,9 @@ class _Captured(Exception):
 
 
 def trainer_parser() -> argparse.ArgumentParser:
-    """Return the ArgumentParser built by rectified/geneflowv4_train.py:parse_args."""
+    """Return the ArgumentParser built by rectified/geneflowv2_train.py:parse_args."""
     sys.path.insert(0, str(REPO))
-    import rectified.geneflowv4_train as trainer
+    import rectified.geneflowv2_train as trainer
 
     captured: dict[str, argparse.ArgumentParser] = {}
     original = argparse.ArgumentParser.parse_args
@@ -103,7 +103,7 @@ def build_argv(parser: argparse.ArgumentParser, stored: dict) -> list[str]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--config", required=True, type=Path, help="geneflowv4_config.json of a released run")
+    ap.add_argument("--config", required=True, type=Path, help="geneflowv2_config.json of a released run")
     for name in PATH_ARGS:
         ap.add_argument(f"--{name}", default=None)
     ap.add_argument("--override", action="append", default=[], metavar="KEY=VALUE",

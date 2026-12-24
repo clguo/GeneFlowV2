@@ -50,9 +50,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--panel-dir", type=Path, default=HERE / "results/panel")
     parser.add_argument("--output-root", type=Path, default=HERE / "results/runs")
     parser.add_argument(
-        "--v4-checkpoint",
+        "--v2-checkpoint",
         type=Path,
-        help="Explicit GeneFlowV4 checkpoint; valid only for full_v4 conditions",
+        help="Explicit GeneFlowV2 checkpoint; valid only for full_v2 conditions",
     )
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--batch-size", type=int, default=2)
@@ -64,11 +64,11 @@ def parse_args() -> argparse.Namespace:
         parser.error("shard-index must be in [0, shard-count)")
     if min(args.steps, args.batch_size) < 1:
         parser.error("steps and batch-size must be positive")
-    if args.v4_checkpoint is not None:
+    if args.v2_checkpoint is not None:
         method = CONDITIONS[args.condition]["method"]
-        if method != "full_v4":
-            parser.error("--v4-checkpoint requires a full_v4 condition")
-        args.v4_checkpoint = args.v4_checkpoint.expanduser().resolve()
+        if method != "full_v2":
+            parser.error("--v2-checkpoint requires a full_v2 condition")
+        args.v2_checkpoint = args.v2_checkpoint.expanduser().resolve()
     return args
 
 
@@ -123,9 +123,9 @@ def main() -> None:
         ):
             if completion.get(field) != sha256_file(output / filename):
                 raise ValueError(f"completed CF shard changed: {filename}")
-        if args.v4_checkpoint is not None:
+        if args.v2_checkpoint is not None:
             protocol = read_json(output / "generation_protocol.json")
-            requested_sha256 = sha256_file(args.v4_checkpoint)
+            requested_sha256 = sha256_file(args.v2_checkpoint)
             if protocol.get("model", {}).get("checkpoint_sha256") != requested_sha256:
                 raise ValueError(
                     f"completed CF shard used a different checkpoint: {output}"
@@ -192,11 +192,11 @@ def main() -> None:
     model, model_genes, metadata = load_generator(
         str(condition["method"]),
         device,
-        v4_checkpoint=args.v4_checkpoint,
+        v2_checkpoint=args.v2_checkpoint,
     )
-    if args.v4_checkpoint is not None:
+    if args.v2_checkpoint is not None:
         condition["display_name"] = (
-            f"GeneFlowV4 epoch {metadata['epoch']} (CFG={condition['cfg']:g})"
+            f"GeneFlowV2 epoch {metadata['epoch']} (CFG={condition['cfg']:g})"
         )
     model.requires_grad_(False)
     if model_genes != expression_genes or model_genes != panel["gene_names"]:

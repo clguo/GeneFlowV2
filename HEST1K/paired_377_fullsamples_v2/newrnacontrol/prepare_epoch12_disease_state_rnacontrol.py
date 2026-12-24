@@ -18,7 +18,7 @@ for value in (PROJECT_ROOT, HERE):
 
 from disease_state_protocol import (  # noqa: E402
     CONDITIONS, GENERATION_SEEDS, HE2RNA_CHECKPOINT, HE2RNA_EPOCH, NESTED_SPLIT, NEWCF_RESULTS,
-    RESULTS, STEPS, STRATUM_NAMES, SUITE, V4_CHECKPOINT, V4_EPOCH,
+    RESULTS, STEPS, STRATUM_NAMES, SUITE, V2_CHECKPOINT, V2_EPOCH,
 )
 from protocol import (  # noqa: E402
     GENEFLOW_CHECKPOINT, OUTER_SPLIT_MANIFEST_SHA256, atomic_json, canonical_json_sha256, read_json, sha256_file,
@@ -40,20 +40,20 @@ def main() -> None:
     assert payload.pop("protocol_sha256") == canonical_json_sha256(payload)
     assert panel["suite"] == SUITE and panel["categories"] == list(STRATUM_NAMES)
     assert panel["outer_split_manifest_sha256"] == OUTER_SPLIT_MANIFEST_SHA256
-    checkpoint = torch.load(str(V4_CHECKPOINT), map_location="cpu", mmap=True, weights_only=False)
-    assert checkpoint["epoch"] + 1 == V4_EPOCH and checkpoint["epoch_complete"]
+    checkpoint = torch.load(str(V2_CHECKPOINT), map_location="cpu", mmap=True, weights_only=False)
+    assert checkpoint["epoch"] + 1 == V2_EPOCH and checkpoint["epoch_complete"]
     assert checkpoint["split_manifest_sha256"] == OUTER_SPLIT_MANIFEST_SHA256
     assert checkpoint["gene_names"] == panel["gene_names"]
     evaluator = torch.load(str(HE2RNA_CHECKPOINT), map_location="cpu", mmap=True, weights_only=False)
     assert evaluator["best_epoch"] == HE2RNA_EPOCH and evaluator["gene_names"] == panel["gene_names"]
     newcf = read_json(NEWCF_RESULTS / "experiment_protocol.json")
     inputs = [
-        V4_CHECKPOINT, GENEFLOW_CHECKPOINT, HE2RNA_CHECKPOINT, NESTED_SPLIT,
+        V2_CHECKPOINT, GENEFLOW_CHECKPOINT, HE2RNA_CHECKPOINT, NESTED_SPLIT,
         panel_dir / "panel_protocol.json", panel_dir / "rna_panel_manifest.csv",
         panel_dir / "real_reference_manifest.csv", panel_dir / "evaluator_audit_manifest.csv",
     ]
     file_sha256 = {str(path.resolve()): sha256_file(path) for path in inputs}
-    for path in (V4_CHECKPOINT, GENEFLOW_CHECKPOINT, HE2RNA_CHECKPOINT):
+    for path in (V2_CHECKPOINT, GENEFLOW_CHECKPOINT, HE2RNA_CHECKPOINT):
         if newcf["file_sha256"][str(path.resolve())] != file_sha256[str(path.resolve())]:
             raise ValueError(f"checkpoint differs from the newcf epoch-12 run: {path}")
     protocol = {
@@ -64,10 +64,10 @@ def main() -> None:
         "categories": list(STRATUM_NAMES),
         "conditions": list(CONDITIONS),
         "condition_details": {key: dict(value) for key, value in CONDITIONS.items()},
-        "primary_comparison": "geneflowv4_cfg2 versus geneflow_cfg1",
-        "diagnostic_comparisons": ["geneflowv4_cfg1 versus geneflow_cfg1", "geneflowv4_cfg2 versus geneflowv4_cfg1"],
+        "primary_comparison": "geneflowv2_cfg2 versus geneflow_cfg1",
+        "diagnostic_comparisons": ["geneflowv2_cfg1 versus geneflow_cfg1", "geneflowv2_cfg2 versus geneflowv2_cfg1"],
         "guidance_selection": "CFG=2 fixed by the existing primary protocol; no sweep, no outcome-based selection",
-        "v4_checkpoint": str(V4_CHECKPOINT), "v4_epoch": V4_EPOCH,
+        "v2_checkpoint": str(V2_CHECKPOINT), "v2_epoch": V2_EPOCH,
         "geneflow_checkpoint": str(GENEFLOW_CHECKPOINT),
         "he2rna_checkpoint": str(HE2RNA_CHECKPOINT), "he2rna_epoch": HE2RNA_EPOCH,
         "generation_seeds": list(GENERATION_SEEDS),

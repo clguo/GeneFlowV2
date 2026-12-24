@@ -13,8 +13,8 @@ HERE = Path(__file__).resolve().parent
 PROJECT_ROOT = HERE.parents[2]
 DEFAULT_SOURCE = (
     PROJECT_ROOT
-    / "eval/results/c1_guarded_official_arch_v4_hparams_imgq_seed1000_v1"
-    / "corpora/official_arch_v4_hparams/seed_1000_dopri5_conditional"
+    / "eval/results/c1_guarded_official_arch_v2_hparams_imgq_seed1000_v1"
+    / "corpora/official_arch_v2_hparams/seed_1000_dopri5_conditional"
 )
 DEFAULT_OUTPUT = HERE / "cfg1/geneflow_5class_smoothl1"
 
@@ -24,7 +24,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description=(
             "Offline final evaluation of the official GeneFlow architecture "
-            "trained with the GeneFlowV4 hyperparameters."
+            "trained with the GeneFlowV2 hyperparameters."
         )
     )
     core.add_common_arguments(parser)
@@ -34,13 +34,13 @@ def main() -> None:
     spec = core.EvaluationSpec(
         key="geneflow",
         display_name="GeneFlow",
-        family="GeneFlow-OfficialArch-V4Hparams",
+        family="GeneFlow-OfficialArch-V2Hparams",
         cfg=1.0,
         source_run=source,
         output_dir=output,
-        expected_source_method="GeneFlow-OfficialArch-V4Hparams",
+        expected_source_method="GeneFlow-OfficialArch-V2Hparams",
         expected_report_method=None,
-        expected_v4_variant=None,
+        expected_v2_variant=None,
     )
     core.run_final_evaluation(spec, args, Path(__file__))
 

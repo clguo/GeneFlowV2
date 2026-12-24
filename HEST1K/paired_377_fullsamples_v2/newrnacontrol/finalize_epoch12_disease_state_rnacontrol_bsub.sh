@@ -17,5 +17,5 @@ cd "$PROJECT"
 export PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 
 "$PYTHON" -B "$CONTROL/summarize_disease_state.py" \
-  --conditions geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2
+  --conditions geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2
 echo "Completed epoch-12 HEST-1K newrnacontrol report: $CONTROL/results_disease_state_epoch12_uni2h_last2_v1/report"

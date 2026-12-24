@@ -15,7 +15,7 @@ NEWCF=$PROJECT/HEST1K/paired_377_fullsamples_v2/newcf
 RESULTS=$NEWCF/results_disease_state_epoch12_uni2h_last2_v1
 PYTHON=/work3/chagu/miniconda3/envs/geneflow/bin/python
 READOUT=$PROJECT/HEST1K/he2rna_uni2h_last2_fullsamples_v2_c1c2_aligned_seed1701/best_he2rna_validator.pt
-conditions=(geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2)
+conditions=(geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2)
 condition=${conditions[$LSB_JOBINDEX-1]}
 
 cd "$PROJECT"

@@ -21,10 +21,10 @@ def torch_checkpoint(path: str | Path) -> Mapping[str, Any]:
 
 
 def reference_gene_names() -> list[str]:
-    checkpoint = torch_checkpoint(get_method("full_v4").default_checkpoint)
+    checkpoint = torch_checkpoint(get_method("full_v2").default_checkpoint)
     genes = [str(value) for value in checkpoint.get("gene_names", [])]
     if not genes:
-        raise ValueError("Full V4 checkpoint has no saved gene order")
+        raise ValueError("Full GeneFlowV2 checkpoint has no saved gene order")
     return genes
 
 
@@ -78,18 +78,18 @@ def load_generator(
         raise ValueError("Checkpoint authenticator returned a non-absolute path")
     checkpoint = torch_checkpoint(path)
     genes = reference_gene_names()
-    if spec.loader_kind == "geneflowv4":
+    if spec.loader_kind == "geneflowv2":
         saved_genes = [str(value) for value in checkpoint.get("gene_names", [])]
         if saved_genes != genes:
-            raise ValueError(f"{spec.key} gene order differs from Full V4")
+            raise ValueError(f"{spec.key} gene order differs from Full GeneFlowV2")
         model = resolve_loader(spec)(path, device)
-    elif spec.loader_kind == "official_arch_v4_hparams":
+    elif spec.loader_kind == "official_arch_v2_hparams":
         saved_genes = [str(value) for value in checkpoint.get("gene_names", [])]
         if saved_genes != genes:
-            raise ValueError("Official-architecture/V4-hparams gene order differs")
+            raise ValueError("Official-architecture/V2-hparams gene order differs")
         config = checkpoint.get("model_config")
         if not isinstance(config, dict):
-            raise ValueError("Official-architecture/V4-hparams has no model_config")
+            raise ValueError("Official-architecture/V2-hparams has no model_config")
         model = resolve_loader(spec)(path, config, device)
     else:
         module = importlib.import_module(spec.loader_module)
@@ -104,7 +104,7 @@ def load_generator(
             )
         official_genes = official_reference_gene_names(path)
         if official_genes != genes:
-            raise ValueError("Official GeneFlow gene order differs from Full V4")
+            raise ValueError("Official GeneFlow gene order differs from Full GeneFlowV2")
         config = module.official_model_config(arguments, len(genes))
         model = resolve_loader(spec)(path, config, device)
     if int(model.img_channels) != 4 or int(model.img_size) != 256:

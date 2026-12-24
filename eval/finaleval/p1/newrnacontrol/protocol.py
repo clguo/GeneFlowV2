@@ -77,28 +77,28 @@ if EXPERIMENT_VARIANT == "multiblock_20261007":
     GENEFLOW_CHECKPOINT = (
         PROJECT_ROOT
         / "h100_results/"
-        "geneflow_official_arch_v4_hparams_p1_multiblock_80_20_splitseed424242/"
+        "geneflow_official_arch_v2_hparams_p1_multiblock_80_20_splitseed424242/"
         "checkpoints/best_checkpoint.pt"
     )
 else:
     GENEFLOW_CHECKPOINT = (
         PROJECT_ROOT
         / "h100_results/"
-        "geneflow_official_arch_v4_hparams_p1_spatial_80_20_seed42/"
+        "geneflow_official_arch_v2_hparams_p1_spatial_80_20_seed42/"
         "checkpoints/best_checkpoint.pt"
     )
 if EXPERIMENT_VARIANT == "multiblock_20261007":
-    GENEFLOWV4_CHECKPOINT = (
+    GENEFLOWV2_CHECKPOINT = (
         PROJECT_ROOT
         / "h100_results/"
-        "geneflowv4_p1_expression_routed_k128_multiblock_80_20_"
+        "geneflowv2_p1_expression_routed_k128_multiblock_80_20_"
         "splitseed424242_trainseed42_batch4/checkpoints/best_checkpoint.pt"
     )
 else:
-    GENEFLOWV4_CHECKPOINT = (
+    GENEFLOWV2_CHECKPOINT = (
         PROJECT_ROOT
         / "h100_results/"
-        "geneflowv4_p1_expression_routed_spatial_80_20_seed42_"
+        "geneflowv2_p1_expression_routed_spatial_80_20_seed42_"
         "patience15_from_best17/checkpoints/generation_snapshot_epoch21/"
         "best_checkpoint_epoch21.pt"
     )
@@ -125,24 +125,24 @@ SELECTION_SEED = 260914
 SPATIAL_GRID = 8
 
 # The first comparison is the deployed-system comparison.  The middle row is
-# the prespecified same-CFG diagnostic that separates V4 from CFG amplification.
+# the prespecified same-CFG diagnostic that separates GeneFlowV2 from CFG amplification.
 _LEGACY_CONDITIONS: Mapping[str, Mapping[str, Any]] = {
     "geneflow_cfg1": {
-        "method": "official_arch_v4_hparams",
+        "method": "official_arch_v2_hparams",
         "cfg": 1.0,
         "display_name": "GeneFlow (CFG=1)",
         "role": "baseline",
     },
-    "geneflowv4_cfg1": {
-        "method": "full_v4",
+    "geneflowv2_cfg1": {
+        "method": "full_v2",
         "cfg": 1.0,
-        "display_name": "GeneFlowV4 (CFG=1)",
+        "display_name": "GeneFlowV2 (CFG=1)",
         "role": "same_cfg_diagnostic",
     },
-    "geneflowv4_cfg2": {
-        "method": "full_v4",
+    "geneflowv2_cfg2": {
+        "method": "full_v2",
         "cfg": 2.0,
-        "display_name": "GeneFlowV4 (CFG=2)",
+        "display_name": "GeneFlowV2 (CFG=2)",
         "role": "primary",
     },
 }
@@ -150,21 +150,21 @@ _LEGACY_CONDITIONS: Mapping[str, Mapping[str, Any]] = {
 if EXPERIMENT_VARIANT == "multiblock_20261007":
     CONDITIONS: Mapping[str, Mapping[str, Any]] = {
         "geneflow_cfg1": {
-            "method": "official_arch_v4_hparams",
+            "method": "official_arch_v2_hparams",
             "cfg": 1.0,
             "display_name": "GeneFlow (P1 multiblock, CFG=1)",
             "role": "baseline",
         },
-        "geneflowv4_cfg1": {
-            "method": "full_v4",
+        "geneflowv2_cfg1": {
+            "method": "full_v2",
             "cfg": 1.0,
-            "display_name": "GeneFlowV4 k=128 (P1 multiblock, CFG=1)",
+            "display_name": "GeneFlowV2 k=128 (P1 multiblock, CFG=1)",
             "role": "same_cfg_diagnostic",
         },
-        "geneflowv4_cfg2": {
-            "method": "full_v4",
+        "geneflowv2_cfg2": {
+            "method": "full_v2",
             "cfg": 2.0,
-            "display_name": "GeneFlowV4 k=128 (P1 multiblock, CFG=2)",
+            "display_name": "GeneFlowV2 k=128 (P1 multiblock, CFG=2)",
             "role": "primary",
         },
     }

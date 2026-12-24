@@ -35,7 +35,7 @@ run_rna_generation() {
     "${extra[@]}"
 }
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   for seed in 1000 2000 3000 4000 5000 6000 7000 8000; do
     run_rna_generation "$condition" "$seed"
     "$PYTHON" -B "$RNA/evaluate_rna.py" \
@@ -59,7 +59,7 @@ run_cf_generation() {
     "${extra[@]}"
 }
 
-for condition in geneflow_cfg1 geneflowv4_cfg1 geneflowv4_cfg2; do
+for condition in geneflow_cfg1 geneflowv2_cfg1 geneflowv2_cfg2; do
   run_cf_generation "$condition"
   "$PYTHON" -B "$CF/evaluate.py" \
     --condition "$condition" --shard-index 0 --shard-count 1 --device cuda

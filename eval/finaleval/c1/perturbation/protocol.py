@@ -21,7 +21,7 @@ OUTER_SPLIT = PROJECT_ROOT / "h100_results/splits/c1_spatial_80_20_seed42.json"
 RNA_PANEL = HERE.parent / "newrnacontrol/results/panel/rna_panel_manifest.csv"
 RNA_PANEL_PROTOCOL = HERE.parent / "newrnacontrol/results/panel/panel_protocol.json"
 GENERATOR_CHECKPOINT = PROJECT_ROOT / (
-    "h100_results/geneflowv4_expression_routed_spatial_80_20/"
+    "h100_results/geneflowv2_expression_routed_spatial_80_20/"
     "checkpoints/best_checkpoint.pt"
 )
 EVALUATOR_CHECKPOINT = HERE.parent / (

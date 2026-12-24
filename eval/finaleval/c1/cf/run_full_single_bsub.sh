@@ -20,10 +20,10 @@ CF_DIR="$PROJECT_DIR/eval/finaleval/c1/cf"
 RESULT_ROOT="$CF_DIR/results/full"
 CONDITIONS=(
   geneflow_cfg1
-  geneflowv4_cfg1
-  geneflowv4_cfg2
-  geneflowv4_cfg3
-  geneflowv4_cfg4
+  geneflowv2_cfg1
+  geneflowv2_cfg2
+  geneflowv2_cfg3
+  geneflowv2_cfg4
 )
 
 cd "$PROJECT_DIR"

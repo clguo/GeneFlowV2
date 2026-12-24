@@ -59,8 +59,8 @@ from eval.rna_control_v1.evaluate_rna_control import (  # noqa: E402
     tensor_from_png,
 )
 from eval.rna_control_v1.model_runtime import load_generator  # noqa: E402
-from rectified.geneflowv4_evaluate_image_quality import (  # noqa: E402
-    generate_v4_batch,
+from rectified.geneflowv2_evaluate_image_quality import (  # noqa: E402
+    generate_v2_batch,
     save_rgb_png,
 )
 from src.generation_evaluation import make_per_sample_noise  # noqa: E402
@@ -425,7 +425,7 @@ def generate_images(device_name: str, overwrite: bool) -> None:
     if torch.cuda.get_device_capability(device)[0] > 7:
         print("Warning: requested V100 protocol is running on a newer CUDA capability")
     model, loaded_genes, model_metadata = load_generator(
-        "full_v4",
+        "full_v2",
         device,
         checkpoint_path=GENERATOR_CHECKPOINT,
         split_manifest=OUTER_SPLIT,
@@ -523,7 +523,7 @@ def generate_images(device_name: str, overwrite: bool) -> None:
                     for index in range(1, len(DOSES))
                 ):
                     raise AssertionError("dose sweep did not receive identical noise")
-                generated, diagnostics = generate_v4_batch(
+                generated, diagnostics = generate_v2_batch(
                     model, current_expression, gene_mask, shared_noise, solver
                 )
                 for image, path in zip(generated.cpu(), paths):
@@ -1114,7 +1114,7 @@ def make_paper_figure(
             f"{display_direction[direction]}\n{label}",
             fontsize=9,
         )
-    fig.suptitle(f"GeneFlowV4 fixed-noise dose response (CFG={PRIMARY_CFG:g})")
+    fig.suptitle(f"GeneFlowV2 fixed-noise dose response (CFG={PRIMARY_CFG:g})")
     fig.tight_layout()
     PAPER_CONTENT_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(PAPER_CONTENT_DIR / f"{output_stem}.png", dpi=300, bbox_inches="tight")
@@ -1361,7 +1361,7 @@ def summarize_results() -> None:
             ),
             "",
             (
-                "**Caption draft.** Dose-dependent GeneFlowV4 perturbations on C1. "
+                "**Caption draft.** Dose-dependent GeneFlowV2 perturbations on C1. "
                 "Each row holds the initial Gaussian noise fixed while increasing the "
                 "RNA-program dose from 0 to 1. Target-program trajectories are paired "
                 "with expression-matched random-gene controls of equal standardized "

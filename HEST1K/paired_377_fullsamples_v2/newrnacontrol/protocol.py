@@ -26,11 +26,11 @@ OUTER_SPLIT_MANIFEST_SHA256 = (
 )
 GENEFLOW_TRAINING_ROOT = PROJECT_ROOT / "HEST1K/geneflow_fullsamples_training"
 GENEFLOW_CHECKPOINT = GENEFLOW_TRAINING_ROOT / "checkpoints/best_checkpoint.pt"
-GENEFLOWV4_TRAINING_ROOT = PROJECT_ROOT / "HEST1K/geneflowv4_fullsamples_training"
+GENEFLOWV2_TRAINING_ROOT = PROJECT_ROOT / "HEST1K/geneflowv2_fullsamples_training"
 # Pin the immutable epoch-3 snapshot.  The moving best_checkpoint.pt may be
 # replaced if the still-running trainer finds a better epoch.
-GENEFLOWV4_CHECKPOINT = (
-    GENEFLOWV4_TRAINING_ROOT / "checkpoints/checkpoint_epoch_3.pt"
+GENEFLOWV2_CHECKPOINT = (
+    GENEFLOWV2_TRAINING_ROOT / "checkpoints/checkpoint_epoch_3.pt"
 )
 UNI2H_ROOT = PROJECT_ROOT / "pretrained/UNI2-h"
 UNI2H_WEIGHTS_SHA256 = (
@@ -61,16 +61,16 @@ CONDITIONS: Mapping[str, Mapping[str, Any]] = {
         "display_name": "GeneFlow (CFG=1)",
         "role": "baseline",
     },
-    "geneflowv4_cfg1": {
-        "method": "full_v4",
+    "geneflowv2_cfg1": {
+        "method": "full_v2",
         "cfg": 1.0,
-        "display_name": "GeneFlowV4 epoch 3 (CFG=1)",
+        "display_name": "GeneFlowV2 epoch 3 (CFG=1)",
         "role": "same_cfg_diagnostic",
     },
-    "geneflowv4_cfg2": {
-        "method": "full_v4",
+    "geneflowv2_cfg2": {
+        "method": "full_v2",
         "cfg": 2.0,
-        "display_name": "GeneFlowV4 epoch 3 (CFG=2)",
+        "display_name": "GeneFlowV2 epoch 3 (CFG=2)",
         "role": "primary",
     },
 }

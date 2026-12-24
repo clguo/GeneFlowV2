@@ -11,7 +11,7 @@ PROJECT = Path("/work3/chagu/extraspace/iclr2027/PerturbFlow")
 HERE = PROJECT / "eval/finaleval/c2"
 MODEL = (
     PROJECT
-    / "h100_results/geneflow_official_arch_v4_hparams_c2_spatial_80_20_seed42"
+    / "h100_results/geneflow_official_arch_v2_hparams_c2_spatial_80_20_seed42"
     / "checkpoints/best_checkpoint.pt"
 )
 ADATA = (
@@ -23,7 +23,7 @@ IMAGE_PATHS = PROJECT / "processed_data/derived/c2_singlecell/cell_image_paths.j
 SPLIT = PROJECT / "processed_data/derived/c2_singlecell/split_manifest_seed42.json"
 OUTPUT = (
     HERE
-    / "results/geneflow_official_arch_v4_hparams/seed_1000_dopri5_conditional"
+    / "results/geneflow_official_arch_v2_hparams/seed_1000_dopri5_conditional"
 )
 
 
@@ -31,7 +31,7 @@ def main() -> None:
     # Keep task-specific settings here rather than accepting caller overrides.
     # This makes a resubmission address exactly the same authenticated corpus.
     sys.path.insert(0, str(PROJECT))
-    from eval.geneflow_official_arch_v4_hparams_evaluate_image_quality import (
+    from eval.geneflow_official_arch_v2_hparams_evaluate_image_quality import (
         main as evaluator_main,
     )
 

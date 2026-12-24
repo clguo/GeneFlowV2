@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """GeneFlowV2 (epoch 12) zero-shot generation on the TENX125 panel.
 
-Runs HEST1K/generate_geneflowv4_full_validation_shard.py unchanged, with:
+Runs HEST1K/generate_geneflowv2_full_validation_shard.py unchanged, with:
 - validation IDs taken from panel/panel_manifest.json (8,192 TENX125 cells);
 - the checkpoint verified as trained on paired_377_fullsamples_v2;
 - the protocol label changed to the zero-shot evaluation.
@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE.parents[1]))
 sys.path.insert(0, str(HERE))
 
 import zeroshot_common as zs  # noqa: E402
-from HEST1K import generate_geneflowv4_full_validation_shard as gen  # noqa: E402
+from HEST1K import generate_geneflowv2_full_validation_shard as gen  # noqa: E402
 
 gen.EXPECTED_VALIDATION_COUNT = zs.panel_size()
 gen.load_split_manifest = zs.load_panel
